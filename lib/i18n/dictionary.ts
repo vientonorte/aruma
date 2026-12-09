@@ -135,6 +135,8 @@ export interface Dictionary {
       location: string;
       privacy: string;
       terms: string;
+      /** Nota junto a los legales en /pt/ (están solo en español). */
+      legalNote: string;
     };
     rights: string; // «{year}»
   };
@@ -355,6 +357,7 @@ const es: Dictionary = {
       sesionesDom: 'Sesiones dom',
       reserve: 'Reservar sesión',
       location: 'Ubicación',
+      legalNote: '',
       privacy: 'Política de privacidad',
       terms: 'Términos de uso',
     },
@@ -582,6 +585,7 @@ const pt: Dictionary = {
       sesionesDom: 'Sessões dom',
       reserve: 'Reservar sessão',
       location: 'Localização',
+      legalNote: '(em espanhol)',
       privacy: 'Política de privacidade',
       terms: 'Termos de uso',
     },

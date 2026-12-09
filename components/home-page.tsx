@@ -35,8 +35,8 @@ export function HomePage({ locale }: { locale: Locale }) {
       />
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10 sm:gap-20 sm:px-6 sm:py-14 lg:px-8">
-        {/* Franja técnica: fuera del alcance de la traducción hasta que I11 confirme. */}
-        <GoogleFeaturesStrip />
+        {/* Franja técnica: QA I11 (PR #35) — no se muestra en /pt/; ES queda igual. */}
+        {locale === 'es' && <GoogleFeaturesStrip />}
 
         <ArtesSection locale={locale} />
 

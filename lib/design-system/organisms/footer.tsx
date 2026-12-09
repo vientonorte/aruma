@@ -17,7 +17,14 @@ import { fill } from '@/lib/i18n/dictionary';
 export interface FooterProps {
   links?: Array<{
     title: string;
-    items: Array<{ label: string; href: string }>;
+    items: Array<{
+      label: string;
+      href: string;
+      /** Idioma del destino si difiere del de la página (p. ej. legales en español en /pt/). */
+      lang?: string;
+      /** Nota visible junto a la etiqueta, p. ej. «(em espanhol)». */
+      note?: string;
+    }>;
   }>;
   socialLinks?: Array<{ label: string; href: string; icon: React.ReactNode }>;
   copyright?: string;
@@ -52,9 +59,11 @@ export function Footer({ links = [], socialLinks = [], copyright }: FooterProps)
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      {...(item.lang ? { lang: item.lang, hrefLang: item.lang } : {})}
                       className="text-sm text-muted transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
                     >
                       {item.label}
+                      {item.note && <> <span>{item.note}</span></>}
                     </Link>
                   </li>
                 ))}

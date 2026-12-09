@@ -98,8 +98,8 @@ export function LocaleRootLayout({
                   { label: t.nav.proceso, href: l('/#proceso') },
                   { label: t.nav.reservar, href: l('/#reserva') },
                   { label: t.nav.ubicacion, href: l('/#ubicacion') },
-                  // Fuera de alcance de la traducción: página técnica solo en español.
-                  { label: t.nav.designSystem, href: '/brand' },
+                  // QA I11 (PR #35): en /pt/ no se muestra el enlace «Design System →» (página técnica solo en español).
+                  ...(locale === 'es' ? [{ label: t.nav.designSystem, href: '/brand' }] : []),
                 ]}
                 actions={<LanguageSwitcher locale={locale} />}
               />
@@ -122,9 +122,17 @@ export function LocaleRootLayout({
                   {
                     title: t.footer.sections.legal,
                     items: [
-                      // Páginas legales solo en español (pendiente de revisión legal en pt).
-                      { label: t.footer.links.privacy, href: '/privacidad' },
-                      { label: t.footer.links.terms, href: '/terminos' },
+                      // Páginas legales solo en español: en /pt/ se indica «(em espanhol)» + lang/hreflang es.
+                      {
+                        label: t.footer.links.privacy,
+                        href: '/privacidad',
+                        ...(locale === 'pt' ? { lang: 'es', note: t.footer.links.legalNote } : {}),
+                      },
+                      {
+                        label: t.footer.links.terms,
+                        href: '/terminos',
+                        ...(locale === 'pt' ? { lang: 'es', note: t.footer.links.legalNote } : {}),
+                      },
                     ],
                   },
                 ]}
