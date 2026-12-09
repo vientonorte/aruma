@@ -7,6 +7,7 @@ import { Header, Footer, MotionProvider } from "@/lib/design-system";
 import { BrandConfigProvider } from "@/lib/brand-config-context";
 import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from "@/lib/json-ld";
 import { IS_QA_BUILD } from "@/lib/site-path";
+import { canonicalUrl } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vientonorte.io/aruma";
 const SITE_TITLE = "ĀRŪḾA | Tatuaje, shibari, fotografía y sesiones dom";
@@ -45,7 +46,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   robots: { index: !IS_QA_BUILD, follow: !IS_QA_BUILD },
-  alternates: { canonical: "/" },
+  // Canonical siempre a producción, también en QA (/aruma/qa/ → https://vientonorte.io/aruma/).
+  // Las páginas internas definen el suyo: si no, heredarían el de la home.
+  alternates: { canonical: canonicalUrl("/") },
 };
 
 const structuredData = [buildLocalBusinessJsonLd(), buildWebSiteJsonLd()];
