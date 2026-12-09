@@ -12,7 +12,7 @@
  *  - Home es/pt: hreflang es, pt-BR y x-default canónicos y recíprocos.
  *  - Producción: out/sitemap.xml solo con URLs canónicas, cada una con página indexable y
  *    canonical igual a su <loc>. QA: robots noindex,nofollow en todas las páginas y sitemap sin URLs.
- *  - vercel.json: 301/308 de los alias de producción de Vercel a vientonorte.io/aruma/ y
+ *  - vercel.json: 301 (solo 301) de los alias de producción de Vercel a vientonorte.io/aruma/ y
  *    X-Robots-Tag: noindex en el resto.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -66,7 +66,7 @@ for (const file of walk(OUT).filter((f) => f.endsWith("index.html"))) {
 if (pages.size === 0) fail("no hay páginas index.html en el export");
 
 // hreflang de las homes es/pt
-if (!QA || true) {
+{
   for (const [url, p] of pages) {
     const alts = tag(p.html, /<link[^>]*rel="alternate"[^>]*hrefLang="[^"]*"[^>]*>/gi);
     if (url === `${ORIGIN}/` || url === `${ORIGIN}/pt/`) {
@@ -81,6 +81,15 @@ if (!QA || true) {
       if (!h.startsWith(`${ORIGIN}/`) || /\/qa(\/|$)|vercel\.app/.test(h)) fail(`${p.file}: hreflang no canónico ${h}`);
     }
   }
+}
+
+// Páginas internas que deben ser noindex (TL, review aruma-seo): /brand, /design-system, /social-media.
+for (const sub of ["brand", "design-system", "social-media"]) {
+  const url = `${ORIGIN}/${sub}/`;
+  const p = pages.get(url);
+  if (!p) { fail(`falta la página ${url}`); continue; }
+  if (!/noindex/.test(p.robots)) fail(`${p.file}: ${url} debe ser noindex (robots="${p.robots}")`);
+  if (!/nofollow/.test(p.robots)) fail(`${p.file}: ${url} debe ser nofollow (robots="${p.robots}")`);
 }
 
 // sitemap
@@ -116,7 +125,7 @@ else {
 // vercel.json
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
 const redirects = cfg.redirects ?? [];
-const HOST_RE = "(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app";
+const HOST_RE = "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$";
 const EXPECTED = [
   ["/", `${ORIGIN}/`],
   ["/aruma", `${ORIGIN}/`],

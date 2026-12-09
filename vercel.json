@@ -6,7 +6,7 @@
       "has": [
         {
           "type": "host",
-          "value": "(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app"
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
         }
       ],
       "statusCode": 301
@@ -17,7 +17,7 @@
       "has": [
         {
           "type": "host",
-          "value": "(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app"
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
         }
       ],
       "statusCode": 301
@@ -28,7 +28,7 @@
       "has": [
         {
           "type": "host",
-          "value": "(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app"
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
         }
       ],
       "statusCode": 301
@@ -39,7 +39,7 @@
       "has": [
         {
           "type": "host",
-          "value": "(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app"
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
         }
       ],
       "statusCode": 301
@@ -50,7 +50,7 @@
       "has": [
         {
           "type": "host",
-          "value": "(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app"
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
         }
       ],
       "statusCode": 301
