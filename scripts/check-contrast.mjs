@@ -14,7 +14,7 @@ const ratio = (a, b) => {
 const over = (fg, a, bg) => fg.map((c, i) => Math.round(c * a + bg[i] * (1 - a)));
 
 const N = hex('#000000'), W = hex('#ffffff'), G = hex('#333333'), C = hex('#f5f0e8');
-const B6 = hex('#2d764b'), B7 = hex('#245d3c'), BT = hex('#dcefe1');
+const B6 = hex('#2d764b'), B7 = hex('#245d3c'), BT = hex('#dcefe1'), B3 = hex('#8bcaa0');
 const DANGER = hex('#b91c1c'), INFO = hex('#1e40af'), WARN = hex('#d97706');
 
 const pairs = [
@@ -36,6 +36,10 @@ const pairs = [
   ['Error (#B91C1C) texto / blanco', DANGER, W, 4.5],
   ['Info (#1E40AF) texto / crema', INFO, C, 4.5],
   ['Aviso (#D97706) solo ícono / blanco', WARN, W, 3],
+  // Verde como texto sobre fondo OSCURO (panel negro del hero): el verde 300 (#8BCAA0) pasa AA; el 600 no (ver REF).
+  ['Verde 300 (#8BCAA0) texto / negro', B3, N, 4.5],
+  ['Tarjetas «Cuatro artes» · verde 700 (summary y detalle) / blanco', B7, W, 4.5],
+  ['Foco negro / blanco en summary de tarjeta (no texto)', N, W, 3],
   ['Foco negro / crema (no texto)', N, C, 3],
   ['Foco negro / blanco (no texto)', N, W, 3],
   ['Foco blanco / panel negro (no texto)', W, N, 3],

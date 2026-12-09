@@ -45,6 +45,9 @@ const ARTES = [
     description:
       "Acompañamiento de una dinámica de roles acordada, con tiempo definido y un marco de cuidado.",
     safety: "Límites por escrito",
+    // Ejemplo dado por I11/Rö (9-dic): los roles en la sesión.
+    detail:
+      "Roles: los que asume Rö, el cuidador (una tercera persona que vela por los límites) y el dom.",
     src: "/img/artes/04-sesiones-dom.webp",
     alt: "Ilustración de un sillón tallado con un rollo de cuerda y guantes, junto a una mesa con vela, antifaz ornamental, llave y helechos.",
   },
@@ -105,10 +108,20 @@ export function ArtesSection() {
                 </Heading>
                 <p className="mt-2 text-sm leading-relaxed text-gris-texto">{arte.description}</p>
                 <div className="mt-auto pt-4">
-                  <p className="border-t border-botanical-strong/35 pt-3 text-sm font-medium text-botanical-strong">
-                    <span className="sr-only">Cuidado: </span>
-                    {arte.safety}
-                  </p>
+                  <details className="group border-t border-botanical-strong/35 pt-1">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md py-2 text-sm font-medium text-botanical-strong [&::-webkit-details-marker]:hidden">
+                      <span>
+                        <span className="sr-only">Cuidado: </span>
+                        {arte.safety}
+                      </span>
+                      <span aria-hidden="true" className="text-lg leading-none transition-transform group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    {"detail" in arte && (
+                      <p className="pb-2 pt-1 text-sm leading-relaxed text-botanical-strong">{arte.detail}</p>
+                    )}
+                  </details>
                 </div>
               </div>
             </article>
