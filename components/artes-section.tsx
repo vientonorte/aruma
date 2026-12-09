@@ -15,6 +15,8 @@ const ARTES = [
     description:
       "Dibujo permanente sobre la piel, con motivos botánicos y tiempo para cuidar el proceso.",
     safety: "Material estéril, un solo uso",
+    detail:
+      "Agujas y cartuchos nuevos en cada sesión, abiertos frente a ti. El diseño se conversa antes y los cuidados quedan por escrito.",
     src: "/img/artes/01-tatuaje.webp",
     alt: "Ilustración de un tatuador con delantal y guantes aplicando un helecho en un antebrazo, frente a láminas botánicas.",
   },
@@ -25,6 +27,8 @@ const ARTES = [
     description:
       "Arte de la cuerda: nudos, ritmo y presencia, en un encuentro pausado y acordado.",
     safety: "Consentimiento y palabra de seguridad",
+    detail:
+      "Antes de empezar acordamos qué sí y qué no, y una palabra de seguridad que lo detiene todo al instante.",
     src: "/img/artes/02-shibari.webp",
     alt: "Ilustración de un huevo envuelto en una red de cuerda anudada, sobre una base de madera junto a un rollo de cuerda y un helecho.",
   },
@@ -35,6 +39,8 @@ const ARTES = [
     description:
       "Retrato y registro del estudio, con luz cuidada y un acuerdo claro antes de cada toma.",
     safety: "Acuerdos previos, confidencial",
+    detail:
+      "Acordamos antes qué se fotografía y qué se publica. Nada se comparte sin tu autorización escrita.",
     src: "/img/artes/03-fotografia.webp",
     alt: "Ilustración de una cámara de formato medio sobre trípode, con softbox, plantas y un taburete frente a un fondo de estudio.",
   },
@@ -45,9 +51,8 @@ const ARTES = [
     description:
       "Acompañamiento de una dinámica de roles acordada, con tiempo definido y un marco de cuidado.",
     safety: "Límites por escrito",
-    // Ejemplo dado por I11/Rö (9-dic): los roles en la sesión.
     detail:
-      "Roles: los que asume Rö, el cuidador (una tercera persona que vela por los límites) y el dom.",
+      "Roles que asumo: cuidador (tercero que vela por los límites) o dom.",
     src: "/img/artes/04-sesiones-dom.webp",
     alt: "Ilustración de un sillón tallado con un rollo de cuerda y guantes, junto a una mesa con vela, antifaz ornamental, llave y helechos.",
   },
