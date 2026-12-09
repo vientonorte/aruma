@@ -19,6 +19,7 @@ import {
 } from '@/lib/brand-storage';
 import type { SessionType } from '@/lib/brand.config';
 import { withBasePath } from '@/lib/site-path';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/instagram';
 
 /** Notas de puesta en marcha. El build público (NODE_ENV=production) no las pinta. */
 const SHOW_STUDIO_SETUP = process.env.NODE_ENV !== 'production';
@@ -283,6 +284,19 @@ export function GoogleBookingPanel() {
             ? `Se abre en una pestaña nueva · ${config.businessHours}`
             : config.businessHours}
         </Text>
+        {/* Alternativa de contacto por Instagram (Rö vía I11) */}
+        <p className="text-center text-sm text-muted">
+          ¿Prefieres escribir por Instagram?{' '}
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram de Arüma: @arumachile (abre en otra pestaña)"
+            className="inline-flex min-h-11 items-center rounded px-1 font-medium text-botanical-strong underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            {INSTAGRAM_HANDLE}
+          </a>
+        </p>
       </div>
 
       <ul

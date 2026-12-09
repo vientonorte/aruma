@@ -16,9 +16,16 @@ export interface HeaderProps {
   showSubtitle?: boolean;
   navigation?: Array<{ label: string; href: string }>;
   actions?: React.ReactNode;
+  /** Contenido extra al final del menú móvil (p. ej. Instagram). */
+  mobileFooter?: React.ReactNode;
 }
 
-export function Header({ showSubtitle = false, navigation = [], actions }: HeaderProps) {
+export function Header({
+  showSubtitle = false,
+  navigation = [],
+  actions,
+  mobileFooter,
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
 
@@ -117,6 +124,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
                   </li>
                 ))}
               </ul>
+              {mobileFooter && <div className="mt-2 border-t border-line px-2 pt-2">{mobileFooter}</div>}
             </m.nav>
           </>
         )}

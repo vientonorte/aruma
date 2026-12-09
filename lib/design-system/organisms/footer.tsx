@@ -19,9 +19,11 @@ export interface FooterProps {
   }>;
   socialLinks?: Array<{ label: string; href: string; icon: React.ReactNode }>;
   copyright?: string;
+  /** Enlace a Instagram (icono + @arumachile) bajo el tagline. */
+  instagram?: React.ReactNode;
 }
 
-export function Footer({ links = [], socialLinks = [], copyright }: FooterProps) {
+export function Footer({ links = [], socialLinks = [], copyright, instagram }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -37,6 +39,7 @@ export function Footer({ links = [], socialLinks = [], copyright }: FooterProps)
             <Text size="sm" muted className="mt-4 max-w-xs">
               Experiencia premium de reservas con seguridad por diseño y accesibilidad universal.
             </Text>
+            {instagram && <div className="mt-3">{instagram}</div>}
           </div>
 
           {links.map((section) => (
