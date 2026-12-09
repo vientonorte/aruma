@@ -16,9 +16,16 @@ export interface HeaderProps {
   showSubtitle?: boolean;
   navigation?: Array<{ label: string; href: string }>;
   actions?: React.ReactNode;
+  /** Contenido extra al final del menú móvil (p. ej. Instagram). */
+  mobileFooter?: React.ReactNode;
 }
 
-export function Header({ showSubtitle = false, navigation = [], actions }: HeaderProps) {
+export function Header({
+  showSubtitle = false,
+  navigation = [],
+  actions,
+  mobileFooter,
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
 
@@ -39,10 +46,10 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
     <m.header
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="sticky top-0 z-50 border-b border-[#2F2F31] bg-[#0A0A0A]/95 backdrop-blur-sm"
+      className="sticky top-0 z-50 border-b border-line bg-background/95 backdrop-blur-sm"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-        <Logo variant="compact" size="md" showSubtitle={showSubtitle} />
+        <Logo variant="compact" size="md" showSubtitle={showSubtitle} as="p" />
 
         {navigation.length > 0 && (
           <nav
@@ -54,7 +61,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded px-2 py-1 text-sm font-medium text-[#86868B] transition-colors hover:text-[#F5F5F7] focus-visible:text-[#F5F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F7]"
+                className="rounded px-2 py-1 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 {item.label}
               </Link>
@@ -67,7 +74,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
           {navigation.length > 0 && (
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#2F2F31] text-[#F5F5F7] transition-colors hover:bg-[#1A1A1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F7] md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:hidden"
               aria-expanded={menuOpen}
               aria-controls={menuId}
               aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
@@ -101,7 +108,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18 }}
-              className="absolute left-0 right-0 top-full z-50 border-b border-[#2F2F31] bg-[#0A0A0A] px-4 py-3 shadow-lg md:hidden"
+              className="absolute left-0 right-0 top-full z-50 border-b border-line bg-background px-4 py-3 shadow-lg md:hidden"
               aria-label="Navegación móvil"
             >
               <ul className="space-y-1" role="list">
@@ -109,7 +116,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#F5F5F7] hover:bg-[#1A1A1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D9461]"
+                      className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       onClick={() => setMenuOpen(false)}
                     >
                       {item.label}
@@ -117,6 +124,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
                   </li>
                 ))}
               </ul>
+              {mobileFooter && <div className="mt-2 border-t border-line px-2 pt-2">{mobileFooter}</div>}
             </m.nav>
           </>
         )}

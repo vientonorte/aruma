@@ -39,7 +39,7 @@ const textSizeStyles: Record<TextSize, string> = {
 };
 
 export function Heading({ as: Component = 'h2', brand = false, children, className = '', ...props }: HeadingProps) {
-  const brandStyles = brand ? 'text-[#F5F5F7]' : '';
+  const brandStyles = brand ? 'text-foreground' : '';
 
   return (
     <Component className={`${headingStyles[Component]} ${brandStyles} ${className}`} {...props}>
@@ -49,7 +49,7 @@ export function Heading({ as: Component = 'h2', brand = false, children, classNa
 }
 
 export function Text({ size = 'base', muted = false, children, className = '', ...props }: TextProps) {
-  const colorStyles = muted ? 'text-[#86868B]' : 'text-[#F5F5F7]';
+  const colorStyles = muted ? 'text-muted' : 'text-foreground';
 
   return (
     <p className={`${textSizeStyles[size]} ${colorStyles} leading-relaxed ${className}`} {...props}>
@@ -60,7 +60,7 @@ export function Text({ size = 'base', muted = false, children, className = '', .
 
 export function Label({ children, className = '', ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
-    <label className={`text-sm font-medium text-[#F5F5F7] ${className}`} {...props}>
+    <label className={`text-sm font-medium text-foreground ${className}`} {...props}>
       {children}
     </label>
   );
@@ -68,7 +68,7 @@ export function Label({ children, className = '', ...props }: React.LabelHTMLAtt
 
 export function Caption({ children, className = '', ...props }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={`text-xs text-[#86868B] ${className}`} {...props}>
+    <span className={`text-xs text-muted ${className}`} {...props}>
       {children}
     </span>
   );
@@ -76,7 +76,7 @@ export function Caption({ children, className = '', ...props }: React.HTMLAttrib
 
 export function Overline({ children, className = '', ...props }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={`text-xs font-semibold uppercase tracking-[0.24em] text-[#86868B] ${className}`} {...props}>
+    <span className={`text-xs font-semibold uppercase tracking-[0.24em] text-muted ${className}`} {...props}>
       {children}
     </span>
   );

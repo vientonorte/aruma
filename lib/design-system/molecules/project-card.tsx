@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { figmaColors } from '../tokens/colors';
 
 export interface ProjectCardProps {
   title: string;
@@ -20,14 +21,14 @@ export function ProjectCard({
   title,
   description,
   image,
-  gray = '#333333',
+  gray = figmaColors.grisTexto,
   className = '',
 }: ProjectCardProps) {
   return (
     <article className={`flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ${className}`}>
-      <div className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#D9D9D9]">
+      <div className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-foreground/10">
         {image ?? (
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="#B3B3B3" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" className="text-foreground/30" aria-hidden="true">
             <path d="M12 6 4 14h16z" />
           </svg>
         )}

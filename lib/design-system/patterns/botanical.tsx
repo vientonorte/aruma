@@ -8,6 +8,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { botanical } from '../tokens/colors';
 
 export type BotanicalPatternProps = {
   variant?: 'leaf' | 'branch' | 'scatter' | 'geometric';
@@ -28,7 +29,7 @@ export function BotanicalPattern({
   variant = 'leaf',
   size = 'md',
   opacity = 0.2,
-  color = '#3D9461',
+  color = botanical[600],
   className = '',
 }: BotanicalPatternProps) {
   const dimensions = SIZES[size];

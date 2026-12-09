@@ -229,38 +229,25 @@ export default function App() {
                   <p className="text-xs text-neutral-500">#FFFFFF</p>
                 </div>
                 <div className="space-y-2">
-                  <div className="w-full h-24 rounded-lg" style={{ backgroundColor: colors.brand.offWhite }} />
-                  <p className="text-sm font-mono">Off-White</p>
-                  <p className="text-xs text-neutral-500">#F5F5F7</p>
+                  <div className="w-full h-24 rounded-lg" style={{ backgroundColor: colors.brand.cream }} />
+                  <p className="text-sm font-mono">Acento (crema)</p>
+                  <p className="text-xs text-neutral-500">#F5F0E8</p>
                 </div>
                 <div className="space-y-2">
-                  <div className="w-full h-24 rounded-lg" style={{ backgroundColor: colors.brand.botanical[500] }} />
+                  <div className="w-full h-24 rounded-lg" style={{ backgroundColor: colors.brand.botanical[600] }} />
                   <p className="text-sm font-mono">Botanical</p>
-                  <p className="text-xs text-neutral-500">#3D9461</p>
+                  <p className="text-xs text-neutral-500">#2D764B · NO DATO (Figma)</p>
                 </div>
               </div>
             </section>
 
             {/* Botanical Scale */}
             <section className="space-y-4">
-              <h3 className="text-2xl font-semibold">Botanical Green Scale</h3>
+              <h3 className="text-2xl font-semibold">Botanical Green (NO DATO en Figma)</h3>
               <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
                 {Object.entries(colors.brand.botanical).map(([key, value]) => (
                   <div key={key} className="space-y-2">
                     <div className="w-full h-16 rounded-lg" style={{ backgroundColor: value }} />
-                    <p className="text-xs text-center">{key}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Neutral Scale */}
-            <section className="space-y-4">
-              <h3 className="text-2xl font-semibold">Neutral Scale</h3>
-              <div className="grid grid-cols-5 md:grid-cols-11 gap-2">
-                {Object.entries(colors.neutral).map(([key, value]) => (
-                  <div key={key} className="space-y-2">
-                    <div className="w-full h-16 rounded-lg border border-neutral-700" style={{ backgroundColor: value }} />
                     <p className="text-xs text-center">{key}</p>
                   </div>
                 ))}
