@@ -11,6 +11,8 @@ import Link from 'next/link';
 import { Logo } from '../molecules/logo';
 import { Text, Caption } from '../atoms/typography';
 import { BotanicalPattern } from '../patterns/botanical';
+import { useI18n } from '@/lib/i18n/context';
+import { fill } from '@/lib/i18n/dictionary';
 
 export interface FooterProps {
   links?: Array<{
@@ -23,6 +25,7 @@ export interface FooterProps {
 
 export function Footer({ links = [], socialLinks = [], copyright }: FooterProps) {
   const currentYear = new Date().getFullYear();
+  const { t } = useI18n();
 
   return (
     <footer className="relative mt-auto border-t border-line bg-background">
@@ -35,7 +38,7 @@ export function Footer({ links = [], socialLinks = [], copyright }: FooterProps)
           <div>
             <Logo variant="compact" size="sm" as="p" />
             <Text size="sm" muted className="mt-4 max-w-xs">
-              Experiencia premium de reservas con seguridad por diseño y accesibilidad universal.
+              {t.footer.tagline}
             </Text>
           </div>
 
@@ -77,7 +80,7 @@ export function Footer({ links = [], socialLinks = [], copyright }: FooterProps)
 
         <div className="mt-8 border-t border-line pt-8">
           <Caption>
-            {copyright || `© ${currentYear} ĀRŪḾA. Todos los derechos reservados.`}
+            {copyright || fill(t.footer.rights, { year: currentYear })}
           </Caption>
         </div>
       </div>

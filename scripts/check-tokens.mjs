@@ -33,7 +33,7 @@ for (const n of [8, 16, 24, 32, 48, 64, 80, 96]) {
 }
 
 // Sin hex hardcodeados fuera de tokens (y brand/social-media, que documentan paletas)
-const ALLOWED_FILES = [/tokens\//, /app\/social-media\//, /README\.md$/];
+const ALLOWED_FILES = [/tokens\//, /app\/(?:\(es\)\/)?social-media\//, /README\.md$/];
 const walk = (d) => readdirSync(d).flatMap((f) => {
   const p = join(d, f);
   return statSync(p).isDirectory() ? walk(p) : [p];
