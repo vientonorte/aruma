@@ -16,7 +16,7 @@ const ARTES = [
       "Dibujo permanente sobre la piel, con motivos botánicos y tiempo para cuidar el proceso.",
     safety: "Material estéril, un solo uso",
     src: "/img/artes/01-tatuaje.webp",
-    alt: "Ilustración de una tatuadora con delantal y guantes aplicando un helecho en un antebrazo, frente a láminas botánicas.",
+    alt: "Ilustración de un tatuador con delantal y guantes aplicando un helecho en un antebrazo, frente a láminas botánicas.",
   },
   {
     id: "shibari",
