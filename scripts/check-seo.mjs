@@ -7,6 +7,7 @@
  *     && SEO_MODE=qa node scripts/check-seo.mjs          # build de QA
  *
  * Reglas:
+ *  - og:url == canonical en cada página (Hackdr, #36); en QA ninguno apunta a /aruma/qa/.
  *  - Cada index.html lleva <link rel="canonical"> absoluto a https://vientonorte.io/aruma/<ruta>/
  *    (en QA es la misma ruta bajo producción, nunca /qa/ ni vercel.app).
  *  - Home es/pt: hreflang es, pt-BR y x-default canónicos y recíprocos.
@@ -58,6 +59,14 @@ for (const file of walk(OUT).filter((f) => f.endsWith("index.html"))) {
   const href = attr(canon[0], "href");
   if (href !== expected) fail(`${file}: canonical ${href} ≠ ${expected}`);
   if (/\/qa(\/|$)|vercel\.app/.test(href ?? "")) fail(`${file}: canonical con qa o vercel.app: ${href}`);
+  // og:url == canonical (Hackdr, #36); en QA ninguno puede apuntar a /aruma/qa/.
+  const og = tag(html, /<meta[^>]*property="og:url"[^>]*>/gi);
+  if (og.length !== 1) fail(`${file}: se esperaba 1 og:url y hay ${og.length}`);
+  else {
+    const ogUrl = attr(og[0], "content");
+    if (ogUrl !== href) fail(`${file}: og:url ${ogUrl} ≠ canonical ${href}`);
+    if (QA && /\/qa(\/|$)/.test(ogUrl ?? "")) fail(`${file}: og:url de QA apunta a /aruma/qa/: ${ogUrl}`);
+  }
   const robots = tag(html, /<meta[^>]*name="robots"[^>]*>/gi).map((t) => attr(t, "content")).join(",");
   if (QA && !/noindex/.test(robots) ) fail(`${file}: QA sin noindex (robots="${robots}")`);
   if (QA && !/nofollow/.test(robots)) fail(`${file}: QA sin nofollow (robots="${robots}")`);

@@ -3,7 +3,7 @@ import { Heading, Text } from "@/lib/design-system";
 import { pageAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  alternates: pageAlternates("/terminos/"),
+  ...pageAlternates("/terminos/"),
   title: "Términos de uso",
   description:
     "Condiciones de reserva, cancelación y uso del sitio de ĀRŪḾA: tatuaje, shibari, fotografía y sesiones dom.",
