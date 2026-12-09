@@ -14,7 +14,11 @@ export function canonicalUrl(path: string): string {
   return `${CANONICAL_ORIGIN}${clean}/`;
 }
 
-/** alternates.canonical de una página interna (privacidad, términos…). */
-export function pageAlternates(path: string): NonNullable<Metadata["alternates"]> {
-  return { canonical: canonicalUrl(path) };
+/**
+ * alternates.canonical + openGraph.url de una página interna (privacidad, términos…).
+ * og:url = canonical (Hackdr, #36). El openGraph del layout se combina campo a campo con el de la página.
+ */
+export function pageAlternates(path: string): Pick<Metadata, "alternates" | "openGraph"> {
+  const url = canonicalUrl(path);
+  return { alternates: { canonical: url }, openGraph: { url } };
 }

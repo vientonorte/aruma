@@ -3,7 +3,7 @@ import { Heading, Text } from "@/lib/design-system";
 import { pageAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  alternates: pageAlternates("/privacidad/"),
+  ...pageAlternates("/privacidad/"),
   title: "Política de privacidad",
   description:
     "Cómo ĀRŪḾA protege tu privacidad: qué datos se tratan al reservar una sesión y cuáles son tus derechos.",
