@@ -115,7 +115,7 @@ export default function BrandPage() {
     <div
       className="min-h-screen py-10 text-black"
       style={{
-        backgroundColor: '#EFEFEF',
+        backgroundColor: 'var(--color-acento)',
         backgroundImage:
           'linear-gradient(rgba(0,0,0,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.045) 1px, transparent 1px)',
         backgroundSize: '32px 32px',
@@ -340,7 +340,7 @@ export default function BrandPage() {
               <Button variant="brandOutline" size="lg" className="w-full sm:w-72">
                 {config.buttons.secondary}
               </Button>
-              <div className="mt-3 grid gap-3 rounded-2xl bg-[#FAFAFA] p-4 shadow-sm">
+              <div className="mt-3 grid gap-3 rounded-2xl bg-surface p-4 shadow-sm">
                 <ProjectCard
                   title={config.project.title}
                   description={config.project.description}

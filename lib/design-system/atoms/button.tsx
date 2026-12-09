@@ -23,16 +23,16 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'size'> {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-[#F5F5F7] text-[#0A0A0A] hover:bg-white disabled:bg-[#86868B] disabled:text-[#1C1C1E]',
-  secondary: 'bg-[#3D9461] text-white hover:bg-[#5DAF7D] disabled:bg-[#8BCAA0] disabled:text-[#1C1C1E]',
-  ghost: 'bg-transparent text-[#F5F5F7] border border-[#2F2F31] hover:border-[#3A3A3C] hover:bg-[rgba(245,245,247,0.1)] disabled:border-[#1C1C1E] disabled:text-[#48484A]',
-  botanical: 'bg-gradient-to-r from-[#3D9461] to-[#2D764B] text-white hover:from-[#5DAF7D] hover:to-[#3D9461] disabled:from-[#8BCAA0] disabled:to-[#B8DFC3] disabled:text-[#1C1C1E]',
+  primary: 'bg-foreground text-background hover:bg-muted disabled:bg-foreground/20 disabled:text-foreground/50',
+  secondary: 'bg-botanical text-white hover:bg-botanical-strong disabled:bg-botanical/40 disabled:text-white',
+  ghost: 'bg-transparent text-foreground border border-line-strong hover:border-foreground hover:bg-foreground/10 disabled:border-line disabled:text-foreground/40',
+  botanical: 'bg-botanical text-white hover:bg-botanical-strong disabled:bg-botanical/40 disabled:text-white',
   // Identidad ARUMA (lámina de marca): píldora negra con borde acento cálido.
   brand:
-    'bg-black text-white uppercase tracking-[0.18em] border-2 border-[#F5F0E8] shadow-[0_0_0_1px_#000000] hover:bg-[#1A1A1A] disabled:opacity-50',
+    'bg-negro text-blanco uppercase tracking-[0.18em] border-2 border-acento shadow-[0_0_0_1px_var(--color-negro)] hover:bg-gris-texto disabled:opacity-50',
   // Identidad ARUMA: píldora clara delineada en negro.
   brandOutline:
-    'bg-white text-black uppercase tracking-[0.18em] border-2 border-black hover:bg-[#F5F0E8] disabled:opacity-50',
+    'bg-blanco text-negro uppercase tracking-[0.18em] border-2 border-negro hover:bg-acento disabled:opacity-50',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -41,7 +41,7 @@ const sizeStyles: Record<ButtonSize, string> = {
   lg: 'h-14 px-6 text-base',
 };
 
-const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition-all duration-250 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F5F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]';
+const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition-all duration-250 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 export function Button({
   variant = 'primary',

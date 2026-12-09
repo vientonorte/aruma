@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "tokens:check": "node scripts/check-tokens.mjs",
+    "a11y:contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.43.0",

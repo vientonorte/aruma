@@ -30,7 +30,7 @@ export function GoogleMapsSection() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card variant="default" className="flex flex-col justify-center">
           <div className="flex items-start gap-3">
-            <MapPin className="mt-1 h-6 w-6 shrink-0 text-[#3D9461]" aria-hidden="true" />
+            <MapPin className="mt-1 h-6 w-6 shrink-0 text-botanical" aria-hidden="true" />
             <div>
               <Heading as="h3" className="text-lg">
                 {location.area}
@@ -51,7 +51,7 @@ export function GoogleMapsSection() {
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.area)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#3D9461] transition-colors hover:text-[#5DAF7D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D9461] rounded px-1"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-botanical transition-colors hover:text-botanical-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded px-1"
             >
               <Navigation className="h-4 w-4" aria-hidden="true" />
               Abrir en Google Maps

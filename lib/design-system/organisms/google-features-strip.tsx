@@ -33,11 +33,11 @@ export function GoogleFeaturesStrip() {
 
   return (
     <section aria-label="Calidad del sitio e integraciones Google">
-      <ul className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#86868B]">
-        <li className="rounded-full border border-[#2F2F31] bg-[#1C1C1E] px-3 py-1.5">
-          ĀRŪḾA v{brandConfig.version} · <span className="text-[#3D9461]">STABLE</span>
+      <ul className="flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
+        <li className="rounded-full border border-line bg-surface px-3 py-1.5">
+          ĀRŪḾA v{brandConfig.version} · <span className="text-botanical">STABLE</span>
         </li>
-        <li className="rounded-full border border-[#2F2F31] bg-[#1C1C1E] px-3 py-1.5">
+        <li className="rounded-full border border-line bg-surface px-3 py-1.5">
           WCAG 2.1 AA
         </li>
         {activeFeatures.map((feature) => {
@@ -45,9 +45,9 @@ export function GoogleFeaturesStrip() {
           return (
             <li
               key={feature.label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#2F2F31] bg-[#1C1C1E] px-3 py-1.5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5"
             >
-              <Icon className="h-3.5 w-3.5 text-[#3D9461]" aria-hidden="true" />
+              <Icon className="h-3.5 w-3.5 text-botanical" aria-hidden="true" />
               {feature.label}
             </li>
           );
@@ -55,7 +55,7 @@ export function GoogleFeaturesStrip() {
         <li>
           <Link
             href="/brand"
-            className="block rounded-full border border-[#F5F0E8]/40 bg-[#1C1C1E] px-3 py-1.5 text-[#F5F0E8] transition-colors hover:border-[#F5F0E8]"
+            className="block rounded-full border border-foreground/40 bg-surface px-3 py-1.5 text-foreground transition-colors hover:border-foreground"
           >
             Design System →
           </Link>

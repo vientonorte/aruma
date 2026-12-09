@@ -28,7 +28,7 @@ import {
 
 export default function DesignSystemPage() {
   return (
-    <div className="min-h-screen bg-[#0A0A0A]">
+    <div className="min-h-screen bg-background">
       <Header
         navigation={[
           { label: 'Inicio', href: '/' },
@@ -296,12 +296,12 @@ export default function DesignSystemPage() {
             Hero
           </Heading>
           <Hero
-            title="ĀRŪḾA"
-            subtitle="High-End Booking & Identity"
+            title="Exploración visual."
+            titlePrefix="ĀRŪḾA —"
+            label="High-End Booking & Identity"
             description="Sistema de diseño completo con principios de diseño atómico y accesibilidad universal."
-            variant="botanical"
-            primaryAction={{ label: 'Comenzar', onClick: () => {} }}
-            secondaryAction={{ label: 'Más información', onClick: () => {} }}
+            secondaryAction={{ label: 'Más información', href: '#' }}
+            cta={{ label: 'Reservar ahora', href: '#', url: 'vientonorte.io/aruma' }}
           />
         </section>
 

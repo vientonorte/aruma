@@ -21,7 +21,7 @@ export interface LogoProps {
 
 const sizeStyles: Record<LogoSize, { heading: string; subtitle: string }> = {
   sm: { heading: 'text-2xl', subtitle: 'text-[0.5rem]' },
-  md: { heading: 'text-4xl', subtitle: 'text-xs' },
+  md: { heading: 'text-[2rem]! sm:text-5xl!', subtitle: 'text-xs' },
   lg: { heading: 'text-5xl', subtitle: 'text-sm' },
   xl: { heading: 'text-7xl', subtitle: 'text-base' },
 };
@@ -41,7 +41,7 @@ export function Logo({ variant = 'full', size = 'md', showSubtitle = false, clas
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="3"
-                className="text-[#3D9461]"
+                className="text-botanical"
               />
             </svg>
           </div>
@@ -67,7 +67,7 @@ export function Logo({ variant = 'full', size = 'md', showSubtitle = false, clas
         ĀRŪḾA
       </Heading>
       {showSubtitle && (
-        <p className={`mt-2 ${styles.subtitle} text-[#86868B]`}>
+        <p className={`mt-2 ${styles.subtitle} text-muted`}>
           &apos;RIGGER / TANTRA&apos; • Fotografía y Espacio Seguro
         </p>
       )}

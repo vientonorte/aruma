@@ -5,7 +5,7 @@ import { withBasePath } from "@/lib/site-path";
 
 /**
  * Las cuatro artes del estudio, en el orden del flyer.
- * Texto en crema: #333 y verde botánico #245D3C (AA). Nunca #3D9461 sobre #F5F0E8.
+ * Tarjetas blancas (surface) sobre el fondo crema; texto gris-texto (#333) y verde botánico 700 (AA). Nunca #3D9461.
  */
 const ARTES = [
   {
@@ -64,7 +64,7 @@ export function ArtesSection() {
             sigue la agenda del sitio.
           </Text>
         </div>
-        <figure className="overflow-hidden rounded-2xl border border-[#245D3C]/40 bg-[#F5F0E8]">
+        <figure className="overflow-hidden rounded-2xl border border-line bg-surface">
           <img
             src={withBasePath("/img/artes/hero-estudio.webp")}
             alt="Ilustración del estudio: un autómata con plantas sostiene musgo junto a un zorro, una cámara, un rollo de cuerda y una máquina de tatuar."
@@ -81,7 +81,7 @@ export function ArtesSection() {
             <article
               id={arte.id}
               aria-labelledby={`${arte.id}-heading`}
-              className="flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-[#F5F0E8] text-[#333333]"
+              className="flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-surface text-gris-texto"
             >
               <img
                 src={withBasePath(arte.src)}
@@ -92,20 +92,20 @@ export function ArtesSection() {
                 className="aspect-square w-full object-cover"
               />
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <p className="text-sm font-semibold tracking-[0.22em] text-[#245D3C]">
+                <p className="text-sm font-semibold tracking-[0.22em] text-botanical-strong">
                   <span className="sr-only">Módulo </span>
                   {arte.number}
                 </p>
                 <Heading
                   as="h3"
                   id={`${arte.id}-heading`}
-                  className="mt-2 text-xl font-semibold tracking-wide text-[#333333]"
+                  className="mt-2 text-xl font-semibold tracking-wide text-gris-texto"
                 >
                   {arte.title}
                 </Heading>
-                <p className="mt-2 text-sm leading-relaxed text-[#333333]">{arte.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-gris-texto">{arte.description}</p>
                 <div className="mt-auto pt-4">
-                  <p className="border-t border-[#245D3C]/35 pt-3 text-sm font-medium text-[#245D3C]">
+                  <p className="border-t border-botanical-strong/35 pt-3 text-sm font-medium text-botanical-strong">
                     <span className="sr-only">Cuidado: </span>
                     {arte.safety}
                   </p>

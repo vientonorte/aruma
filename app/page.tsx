@@ -9,6 +9,7 @@ import {
   GoogleFeaturesStrip,
 } from "@/lib/design-system";
 import { ArtesSection } from "@/components/artes-section";
+import { withBasePath } from "@/lib/site-path";
 
 const PROCESS_STEPS = [
   {
@@ -30,17 +31,23 @@ const PROCESS_STEPS = [
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10 sm:gap-20 sm:px-6 sm:py-14 lg:px-8">
-
+    <main className="flex w-full flex-col">
+      {/* Hero alineado con Figma «Web hero · 1440×900» (24:104) */}
       <Hero
-        title="ĀRŪḾA"
-        subtitle="Espacio para la Exploración Visual"
+        titlePrefix="ĀRŪḾA —"
+        title="Exploración visual."
         description="Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva en tus términos, con acuerdos claros y protección de tus datos."
-        variant="botanical"
-        primaryAction={{ label: "Reservar ahora", href: "#reserva" }}
+        image={{
+          src: withBasePath("/img/artes/hero-estudio.webp"),
+          alt: "Ilustración del estudio: un autómata con plantas sostiene musgo junto a un zorro, una cámara, un rollo de cuerda y una máquina de tatuar.",
+          width: 900,
+          height: 1200,
+        }}
         secondaryAction={{ label: "Ver las cuatro artes", href: "#servicios" }}
+        cta={{ label: "Reservar ahora", href: "#reserva", url: "vientonorte.io/aruma" }}
       />
 
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10 sm:gap-20 sm:px-6 sm:py-14 lg:px-8">
       <GoogleFeaturesStrip />
 
       <ArtesSection />
@@ -61,7 +68,7 @@ export default function Home() {
               transition={{ delay: index * 0.12, duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
             >
               <span
-                className="text-3xl font-bold tracking-tight text-[#3D9461]"
+                className="text-3xl font-bold tracking-tight text-botanical"
                 aria-label={`Paso ${step.step}`}
               >
                 {step.step}
@@ -80,7 +87,7 @@ export default function Home() {
       <section
         id="reserva"
         aria-labelledby="reserva-heading"
-        className="scroll-mt-24 rounded-2xl border border-[#2F2F31]/80 bg-[#121214]/40 px-4 py-10 sm:scroll-mt-28 sm:px-8 sm:py-14"
+        className="scroll-mt-24 rounded-2xl border border-line/80 bg-surface/60 px-4 py-10 sm:scroll-mt-28 sm:px-8 sm:py-14"
       >
         <div className="mb-8 text-center sm:mb-10">
           <Overline>Da el primer paso</Overline>
@@ -99,6 +106,7 @@ export default function Home() {
 
       <GoogleMapsSection />
 
+      </div>
     </main>
   );
 }

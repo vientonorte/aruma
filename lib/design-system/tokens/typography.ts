@@ -5,11 +5,26 @@
  * Following type scale principles and accessibility guidelines
  */
 
+/**
+ * Estilos de texto de Figma (plantillas, node 24:104 web hero / 24:124 OG).
+ * lineHeight 100 % = 1; letterSpacing en %, convertido a em.
+ */
+export const figmaTextStyles = {
+  'Etiqueta/24': { family: 'Inter', weight: 600, size: 24, lineHeight: 1, letterSpacing: '0.1em' },
+  'Título/72': { family: 'Inter', weight: 700, size: 72, lineHeight: 1, letterSpacing: '-0.03em' },
+  'URL/28': { family: 'Inter', weight: 700, size: 28, lineHeight: 1, letterSpacing: '0' },
+  // Variantes del OG 1200×630 (valores leídos de los nodos 24:128/24:138/24:142)
+  'Etiqueta/20': { family: 'Inter', weight: 600, size: 20, lineHeight: 1, letterSpacing: '0.1em' },
+  'Título/56': { family: 'Inter', weight: 700, size: 56, lineHeight: 1, letterSpacing: '-0.03em' },
+  'URL/24': { family: 'Inter', weight: 700, size: 24, lineHeight: 1, letterSpacing: '0' },
+} as const;
+
 export const typography = {
   // Font Families
   fontFamily: {
-    display: '"SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    body: '"SF Pro Text", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    // Figma: Inter. Sin «SF Pro» (solo existe en Apple; el sitio ya renderiza Inter).
+    display: 'var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+    body: 'var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
     mono: '"SF Mono", "Fira Code", "Consolas", monospace',
   },
 
@@ -73,21 +88,21 @@ export const typography = {
       fontWeight: '700',
       lineHeight: '1',
       letterSpacing: '0.3em',
-      fontFamily: '"SF Pro Display", "Inter", sans-serif',
+      fontFamily: 'var(--font-inter), Inter, sans-serif',
     },
     displayMedium: {
       fontSize: '4.5rem',
       fontWeight: '700',
       lineHeight: '1.1',
       letterSpacing: '0.3em',
-      fontFamily: '"SF Pro Display", "Inter", sans-serif',
+      fontFamily: 'var(--font-inter), Inter, sans-serif',
     },
     displaySmall: {
       fontSize: '3rem',
       fontWeight: '600',
       lineHeight: '1.2',
       letterSpacing: '0.3em',
-      fontFamily: '"SF Pro Display", "Inter", sans-serif',
+      fontFamily: 'var(--font-inter), Inter, sans-serif',
     },
 
     // Heading styles
