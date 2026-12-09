@@ -4,6 +4,7 @@ import { Header, Footer, MotionProvider } from '@/lib/design-system';
 import { BrandConfigProvider } from '@/lib/brand-config-context';
 import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from '@/lib/json-ld';
 import { IS_QA_BUILD } from '@/lib/site-path';
+import { canonicalUrl } from '@/lib/seo';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { InstagramLink } from '@/components/instagram-link';
 import { I18nProvider } from './context';
@@ -51,18 +52,19 @@ export function buildMetadata(locale: Locale): Metadata {
       images: [image.url],
     },
     robots: { index: !IS_QA_BUILD, follow: !IS_QA_BUILD },
-    alternates: { canonical: localePath(locale, '/') },
+    // Sin canonical aquí: el layout lo heredarían todas las páginas internas (y apuntarían a la home).
+    // Cada página define el suyo (buildHomeAlternates / pageAlternates en lib/seo.ts).
   };
 }
 
 /** hreflang es / pt-BR / x-default (→ ES) + canonical del idioma. Va en la metadata de la home. */
 export function buildHomeAlternates(locale: Locale): NonNullable<Metadata['alternates']> {
   return {
-    canonical: localePath(locale, '/'),
+    canonical: canonicalUrl(localePath(locale, '/')),
     languages: {
-      es: localePath('es', '/'),
-      'pt-BR': localePath('pt', '/'),
-      'x-default': localePath('es', '/'),
+      es: canonicalUrl(localePath('es', '/')),
+      'pt-BR': canonicalUrl(localePath('pt', '/')),
+      'x-default': canonicalUrl(localePath('es', '/')),
     },
   };
 }
