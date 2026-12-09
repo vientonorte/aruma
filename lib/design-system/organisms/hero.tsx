@@ -2,7 +2,7 @@
  * ARUMA Design System - Hero Organism
  *
  * Alineado con el «Web hero · 1440×900» de Figma (9qC19XZwmYCZz0SbGnlSlH, node 24:104):
- *  - Panel título NEGRO (640 px de 1440): etiqueta + marca (wordmark 200×44) arriba, título abajo.
+ *  - Panel título NEGRO (640 px de 1440): título abajo. (La marca va en el header; no se repite aquí.)
  *  - Foto a la derecha (800×804).
  *  - Banda CTA crema (alto 96): «RESERVAR AHORA» a la izquierda, URL a la derecha.
  * Estilos de texto: Etiqueta/24 (Inter Semi Bold 24, 10 %), Título/72 (Inter Bold 72, −3 %),
@@ -12,7 +12,6 @@
  */
 
 import React from 'react';
-import { ArumaWordmark } from '../atoms/wordmark';
 
 export interface HeroAction {
   label: string;
@@ -35,6 +34,9 @@ export interface HeroProps {
   /** Etiqueta sobre el título (Figma: «01 · Tatuaje»). */
   label?: string;
   description?: string;
+  /** CTA principal dentro del panel negro, junto al secundario. Estilo de la banda CTA de Figma 24:104
+   *  (fondo acento/crema, texto negro, Inter Semi Bold, mayúsculas, tracking 10 %). */
+  primaryAction?: HeroAction;
   /** Enlace secundario dentro del panel negro. */
   secondaryAction?: HeroAction;
   image?: HeroImage;
@@ -42,20 +44,20 @@ export interface HeroProps {
   cta?: HeroAction & { url?: string };
 }
 
-export function Hero({ title, titlePrefix, label, description, secondaryAction, image, cta }: HeroProps) {
+export function Hero({ title, titlePrefix, label, description, primaryAction, secondaryAction, image, cta }: HeroProps) {
   return (
     <section aria-labelledby="hero-heading" className="w-full">
       <div className={image ? 'grid lg:grid-cols-[640fr_800fr]' : ''}>
         {/* Panel título · fondo negro (color/negro), texto blanco (color/blanco) */}
         <div className="surface-inverse flex flex-col justify-between gap-16 p-6 sm:p-12 lg:p-16">
-          <div className="flex flex-col-reverse gap-4 lg:flex-row lg:items-center lg:justify-between">
-            {label && (
-              <p className="max-w-xs text-xl font-semibold uppercase leading-none tracking-[0.1em] lg:max-w-[18rem] lg:text-2xl">
-                {label}
-              </p>
-            )}
-            <ArumaWordmark macron className="h-11 w-auto self-start text-inverse-foreground lg:ml-auto" label="ĀRŪḾA" />
-          </div>
+          {label ? (
+            <p className="max-w-xs text-xl font-semibold uppercase leading-none tracking-[0.1em] lg:max-w-[18rem] lg:text-2xl">
+              {label}
+            </p>
+          ) : (
+            // Sin etiqueta: conserva la posición del título (abajo) que tiene la fila superior en Figma 24:104.
+            <div aria-hidden="true" className="hidden lg:block" />
+          )}
 
           <div>
             <h1
@@ -66,13 +68,25 @@ export function Hero({ title, titlePrefix, label, description, secondaryAction, 
               {title}
             </h1>
             {description && <p className="mt-8 max-w-md text-base leading-relaxed">{description}</p>}
-            {secondaryAction && (
-              <a
-                href={secondaryAction.href}
-                className="mt-6 inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-4 hover:no-underline"
-              >
-                {secondaryAction.label}
-              </a>
+            {(primaryAction || secondaryAction) && (
+              <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-8">
+                {primaryAction && (
+                  <a
+                    href={primaryAction.href}
+                    className="hero-focus inline-flex min-h-11 items-center justify-center bg-acento px-6 py-3 text-base font-semibold uppercase leading-none tracking-[0.1em] text-negro transition-opacity hover:opacity-90 sm:text-lg lg:text-xl"
+                  >
+                    {primaryAction.label}
+                  </a>
+                )}
+                {secondaryAction && (
+                  <a
+                    href={secondaryAction.href}
+                    className="hero-focus inline-flex min-h-11 items-center text-base font-semibold text-inverse-foreground underline decoration-2 underline-offset-4 hover:no-underline"
+                  >
+                    {secondaryAction.label}
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>

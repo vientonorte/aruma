@@ -43,6 +43,7 @@ export default function Home() {
           width: 900,
           height: 1200,
         }}
+        primaryAction={{ label: "Reservar ahora", href: "#reserva" }}
         secondaryAction={{ label: "Ver las cuatro artes", href: "#servicios" }}
         cta={{ label: "Reservar ahora", href: "#reserva", url: "vientonorte.io/aruma" }}
       />

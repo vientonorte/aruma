@@ -42,7 +42,7 @@ export function Header({ showSubtitle = false, navigation = [], actions }: Heade
       className="sticky top-0 z-50 border-b border-line bg-background/95 backdrop-blur-sm"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-        <Logo variant="compact" size="md" showSubtitle={showSubtitle} />
+        <Logo variant="compact" size="md" showSubtitle={showSubtitle} as="p" />
 
         {navigation.length > 0 && (
           <nav

@@ -7,7 +7,7 @@
 'use client';
 
 import React from 'react';
-import { Heading, Overline } from '../atoms/typography';
+import { Overline } from '../atoms/typography';
 
 export type LogoVariant = 'full' | 'compact' | 'icon';
 export type LogoSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -17,6 +17,20 @@ export interface LogoProps {
   size?: LogoSize;
   showSubtitle?: boolean;
   className?: string;
+  /**
+   * Etiqueta del texto de la marca. Por defecto `h1` (especímenes de /design-system).
+   * El header y el footer pasan `p` para que la página tenga un solo h1 (el del hero).
+   */
+  as?: 'h1' | 'p';
+}
+
+/** Texto de la marca con el estilo de Heading h1 «brand», pero como `h1` o `p` (ver LogoProps.as). */
+function LogoText({ as: Tag, className, children }: { as: 'h1' | 'p'; className: string; children: React.ReactNode }) {
+  return (
+    <Tag className={`text-5xl font-semibold leading-tight tracking-[0.3em] text-foreground ${className}`}>
+      {children}
+    </Tag>
+  );
 }
 
 const sizeStyles: Record<LogoSize, { heading: string; subtitle: string }> = {
@@ -26,7 +40,7 @@ const sizeStyles: Record<LogoSize, { heading: string; subtitle: string }> = {
   xl: { heading: 'text-7xl', subtitle: 'text-base' },
 };
 
-export function Logo({ variant = 'full', size = 'md', showSubtitle = false, className = '' }: LogoProps) {
+export function Logo({ variant = 'full', size = 'md', showSubtitle = false, className = '', as: HeadingTag = 'h1' }: LogoProps) {
   const styles = sizeStyles[size];
 
   if (variant === 'icon') {
@@ -53,9 +67,9 @@ export function Logo({ variant = 'full', size = 'md', showSubtitle = false, clas
   if (variant === 'compact') {
     return (
       <div className={`inline-flex flex-col ${className}`}>
-        <Heading as="h1" brand className={styles.heading}>
+        <LogoText as={HeadingTag} className={styles.heading}>
           ĀRŪḾA
-        </Heading>
+        </LogoText>
       </div>
     );
   }
@@ -63,9 +77,9 @@ export function Logo({ variant = 'full', size = 'md', showSubtitle = false, clas
   return (
     <div className={`inline-flex flex-col ${className}`}>
       <Overline className={`mb-1 ${styles.subtitle}`}>High-End Booking & Identity</Overline>
-      <Heading as="h1" brand className={styles.heading}>
+      <LogoText as={HeadingTag} className={styles.heading}>
         ĀRŪḾA
-      </Heading>
+      </LogoText>
       {showSubtitle && (
         <p className={`mt-2 ${styles.subtitle} text-muted`}>
           &apos;RIGGER / TANTRA&apos; • Fotografía y Espacio Seguro

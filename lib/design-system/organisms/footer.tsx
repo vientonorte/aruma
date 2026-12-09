@@ -33,7 +33,7 @@ export function Footer({ links = [], socialLinks = [], copyright }: FooterProps)
       <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Logo variant="compact" size="sm" />
+            <Logo variant="compact" size="sm" as="p" />
             <Text size="sm" muted className="mt-4 max-w-xs">
               Experiencia premium de reservas con seguridad por diseño y accesibilidad universal.
             </Text>
