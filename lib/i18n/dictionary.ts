@@ -140,6 +140,12 @@ export interface Dictionary {
     };
     rights: string; // «{year}»
   };
+  instagram: {
+    /** Nombre accesible del enlace @arumachile (incluye el texto visible, WCAG 2.5.3). */
+    ariaLabel: string;
+    /** Línea alternativa en la sección de reserva. */
+    bookingLine: string;
+  };
 }
 
 const es: Dictionary = {
@@ -362,6 +368,10 @@ const es: Dictionary = {
       terms: 'Términos de uso',
     },
     rights: '© {year} ĀRŪḾA. Todos los derechos reservados.',
+  },
+  instagram: {
+    ariaLabel: 'Instagram de Arüma: @arumachile (abre en otra pestaña)',
+    bookingLine: '¿Prefieres escribir por Instagram?',
   },
 };
 
@@ -590,6 +600,10 @@ const pt: Dictionary = {
       terms: 'Termos de uso',
     },
     rights: '© {year} ĀRŪḾA. Todos os direitos reservados.',
+  },
+  instagram: {
+    ariaLabel: 'Instagram da Arüma: @arumachile (abre em outra aba)',
+    bookingLine: 'Prefere escrever pelo Instagram?',
   },
 };
 

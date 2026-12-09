@@ -5,6 +5,7 @@ import { BrandConfigProvider } from '@/lib/brand-config-context';
 import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from '@/lib/json-ld';
 import { IS_QA_BUILD } from '@/lib/site-path';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { InstagramLink } from '@/components/instagram-link';
 import { I18nProvider } from './context';
 import { HTML_LANG, OG_LOCALE, getDictionary, localePath, type Locale } from './dictionary';
 
@@ -102,11 +103,13 @@ export function LocaleRootLayout({
                   ...(locale === 'es' ? [{ label: t.nav.designSystem, href: '/brand' }] : []),
                 ]}
                 actions={<LanguageSwitcher locale={locale} />}
+                mobileFooter={<InstagramLink ariaLabel={t.instagram.ariaLabel} />}
               />
               <div className="flex-1" id="contenido">
                 {children}
               </div>
               <Footer
+                instagram={<InstagramLink ariaLabel={t.instagram.ariaLabel} />}
                 links={[
                   {
                     title: t.footer.sections.services,

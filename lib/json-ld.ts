@@ -1,6 +1,7 @@
 import { brandConfig } from './brand.config';
 import { toOpeningHoursSpecification } from './business-hours';
 import { isValidBookingUrl } from './brand-storage';
+import { INSTAGRAM_URL } from './instagram';
 import { localePath, translateArea, translateSession, type Locale } from './i18n/dictionary';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vientonorte.io/aruma';
@@ -25,6 +26,7 @@ export function buildLocalBusinessJsonLd(locale: Locale = 'es') {
     description: SITE_DESCRIPTION[locale],
     inLanguage: IN_LANGUAGE[locale],
     url: homeUrl(locale),
+    sameAs: [INSTAGRAM_URL],
     priceRange: '$$',
     areaServed: {
       '@type': 'AdministrativeArea',

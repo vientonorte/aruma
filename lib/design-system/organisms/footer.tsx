@@ -28,9 +28,11 @@ export interface FooterProps {
   }>;
   socialLinks?: Array<{ label: string; href: string; icon: React.ReactNode }>;
   copyright?: string;
+  /** Enlace a Instagram (icono + @arumachile) bajo el tagline. */
+  instagram?: React.ReactNode;
 }
 
-export function Footer({ links = [], socialLinks = [], copyright }: FooterProps) {
+export function Footer({ links = [], socialLinks = [], copyright, instagram }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const { t } = useI18n();
 
@@ -47,6 +49,7 @@ export function Footer({ links = [], socialLinks = [], copyright }: FooterProps)
             <Text size="sm" muted className="mt-4 max-w-xs">
               {t.footer.tagline}
             </Text>
+            {instagram && <div className="mt-3">{instagram}</div>}
           </div>
 
           {links.map((section) => (

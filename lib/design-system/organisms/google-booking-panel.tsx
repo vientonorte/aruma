@@ -22,6 +22,7 @@ import { withBasePath } from '@/lib/site-path';
 import { useI18n } from '@/lib/i18n/context';
 import { fill, getDictionary, translateSession, type Locale } from '@/lib/i18n/dictionary';
 import { formatBusinessHours } from '@/lib/business-hours';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/instagram';
 
 /** Notas de puesta en marcha. El build público (NODE_ENV=production) no las pinta. */
 const SHOW_STUDIO_SETUP = process.env.NODE_ENV !== 'production';
@@ -271,6 +272,19 @@ export function GoogleBookingPanel() {
             ? fill(b.opensNewTab, { hours: businessHours })
             : businessHours}
         </Text>
+        {/* Alternativa de contacto por Instagram (Rö vía I11) */}
+        <p className="text-center text-sm text-muted">
+          {t.instagram.bookingLine}{' '}
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.instagram.ariaLabel}
+            className="inline-flex min-h-11 items-center rounded px-1 font-medium text-botanical-strong underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            {INSTAGRAM_HANDLE}
+          </a>
+        </p>
       </div>
 
       <ul
