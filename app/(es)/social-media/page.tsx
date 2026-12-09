@@ -5,7 +5,7 @@ import App from './App';
 export const metadata: Metadata = {
   // Página interna (plantillas de redes): noindex como /brand/, con canonical propio.
   robots: { index: false, follow: false },
-  alternates: pageAlternates("/social-media/"),
+  ...pageAlternates("/social-media/"),
 };
 
 export default function SocialMediaPage() {

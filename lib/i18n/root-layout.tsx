@@ -39,7 +39,7 @@ export function buildMetadata(locale: Locale): Metadata {
       type: 'website',
       locale: OG_LOCALE[locale],
       alternateLocale: [OG_LOCALE[other]],
-      url: localePath(locale, '/'),
+      url: canonicalUrl(localePath(locale, '/')),
       siteName: 'ĀRŪḾA',
       title: t.meta.title,
       description: t.meta.description,
