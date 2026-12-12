@@ -26,7 +26,7 @@ export function FlashGhibliTechSection({ locale = "es" }: { locale?: Locale }) {
           {t.heading}
         </Heading>
         <Text size="sm" muted className="mx-auto mt-3 max-w-xl lg:mx-0">
-          {t.intro.replace("{price}", t.price)}
+          {t.intro.replace("{amount}", t.amount)}
         </Text>
       </div>
 

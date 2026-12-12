@@ -72,7 +72,8 @@ export interface Dictionary {
   flash: {
     overline: string;
     heading: string;
-    intro: string; // «{price}» se reemplaza
+    intro: string; // «{amount}» se reemplaza
+    amount: string;
     price: string;
     priceSr: string;
     reserve: string;
@@ -254,7 +255,8 @@ const es: Dictionary = {
     overline: 'Flash reservable',
     heading: 'Flash Ghibli-tech',
     intro:
-      'Diseños de práctica listos para agendar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {price}. La reserva sigue la agenda del sitio.',
+      'Diseños de práctica listos para agendar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {amount}. La reserva sigue la agenda del sitio.',
+    amount: '$15.000',
     price: 'Flash $15.000',
     priceSr: 'Precio: ',
     reserve: 'Reservar una sesión',
@@ -508,8 +510,9 @@ const pt: Dictionary = {
     overline: 'Flash disponível',
     heading: 'Flash Ghibli-tech',
     intro:
-      'Desenhos de prática prontos para agendar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {price}. A reserva segue a agenda do site.',
-    price: 'Flash $15.000',
+      'Desenhos de prática prontos para agendar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {amount}. A reserva segue a agenda do site.',
+    amount: '$15.000 CLP',
+    price: 'Flash $15.000 CLP',
     priceSr: 'Preço: ',
     reserve: 'Reservar uma sessão',
     items: {
