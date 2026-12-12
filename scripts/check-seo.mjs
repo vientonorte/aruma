@@ -67,6 +67,11 @@ for (const file of walk(OUT).filter((f) => f.endsWith("index.html"))) {
     if (ogUrl !== href) fail(`${file}: og:url ${ogUrl} ≠ canonical ${href}`);
     if (QA && /\/qa(\/|$)/.test(ogUrl ?? "")) fail(`${file}: og:url de QA apunta a /aruma/qa/: ${ogUrl}`);
   }
+  // openGraph completo en todas las páginas: una página con openGraph parcial pierde og:image (Bugbot, #38).
+  for (const prop of ["og:image", "og:site_name", "og:locale", "og:title"]) {
+    const n = tag(html, new RegExp(`<meta[^>]*property="${prop}"[^>]*>`, "gi")).length;
+    if (n < 1) fail(`${file}: falta ${prop}`);
+  }
   const robots = tag(html, /<meta[^>]*name="robots"[^>]*>/gi).map((t) => attr(t, "content")).join(",");
   if (QA && !/noindex/.test(robots) ) fail(`${file}: QA sin noindex (robots="${robots}")`);
   if (QA && !/nofollow/.test(robots)) fail(`${file}: QA sin nofollow (robots="${robots}")`);
