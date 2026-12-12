@@ -17,9 +17,15 @@ export function ogImage(locale: Locale) {
 /**
  * openGraph completo del idioma. url = canonical (Hackdr, #36); por defecto la home del idioma.
  * Next.js mezcla la metadata en forma superficial: una página que define openGraph reemplaza
- * el del layout entero, así que las páginas internas deben pasar el objeto completo (Bugbot, #38).
+ * el del layout entero, así que las páginas internas deben pasar el objeto completo (Bugbot, #38),
+ * con su propio título y descripción cuando los tienen (legales), no los de la home.
  */
-export function buildOpenGraph(locale: Locale, url?: string): NonNullable<Metadata["openGraph"]> {
+export type OpenGraphOverrides = { url?: string; title?: string; description?: string };
+
+export function buildOpenGraph(
+  locale: Locale,
+  { url, title, description }: OpenGraphOverrides = {},
+): NonNullable<Metadata["openGraph"]> {
   const t = getDictionary(locale);
   const other: Locale = locale === "es" ? "pt" : "es";
   return {
@@ -28,8 +34,8 @@ export function buildOpenGraph(locale: Locale, url?: string): NonNullable<Metada
     alternateLocale: [OG_LOCALE[other]],
     url: url ?? canonicalUrl(localePath(locale, "/")),
     siteName: "ĀRŪḾA",
-    title: t.meta.title,
-    description: t.meta.description,
+    title: title ?? t.meta.title,
+    description: description ?? t.meta.description,
     images: [ogImage(locale)],
   };
 }

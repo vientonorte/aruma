@@ -8,9 +8,16 @@ export { CANONICAL_ORIGIN, canonicalUrl } from "@/lib/canonical";
 /**
  * alternates.canonical + openGraph de una página interna. og:url = canonical (Hackdr, #36).
  * openGraph va completo (imagen, locale, siteName…): si fuera solo { url } reemplazaría
- * al del layout y la página perdería og:image y el resto (Bugbot, #38).
+ * al del layout y la página perdería og:image y el resto (Bugbot, #38). Las páginas con
+ * título y descripción propios (legales) los pasan para que og:title/og:description no sean los de la home.
  */
-export function pageAlternates(path: string, locale: Locale = "es"): Pick<Metadata, "alternates" | "openGraph"> {
+export function pageAlternates(
+  path: string,
+  { title, description, locale = "es" }: { title?: string; description?: string; locale?: Locale } = {},
+): Pick<Metadata, "alternates" | "openGraph"> {
   const url = canonicalUrl(path);
-  return { alternates: { canonical: url }, openGraph: buildOpenGraph(locale, url) };
+  return {
+    alternates: { canonical: url },
+    openGraph: buildOpenGraph(locale, { url, title: title ? title + " | ĀRŪḾA" : undefined, description }),
+  };
 }
