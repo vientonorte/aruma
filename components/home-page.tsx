@@ -9,6 +9,7 @@ import {
   GoogleFeaturesStrip,
 } from "@/lib/design-system";
 import { ArtesSection } from "@/components/artes-section";
+import { FlashGhibliTechSection } from "@/components/flash-ghibli-tech-section";
 import { getDictionary, type Locale } from "@/lib/i18n/dictionary";
 import { withBasePath } from "@/lib/site-path";
 
@@ -39,6 +40,8 @@ export function HomePage({ locale }: { locale: Locale }) {
         {locale === 'es' && <GoogleFeaturesStrip />}
 
         <ArtesSection locale={locale} />
+
+        <FlashGhibliTechSection locale={locale} />
 
         <section id="proceso" aria-labelledby="proceso-heading">
           <div className="mb-8 text-center">

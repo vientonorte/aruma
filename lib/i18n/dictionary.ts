@@ -69,6 +69,15 @@ export interface Dictionary {
     reserve: string;
     items: Record<'tatuaje' | 'shibari' | 'fotografia' | 'sesiones-dom', ArteText>;
   };
+  flash: {
+    overline: string;
+    heading: string;
+    intro: string; // «{price}» se reemplaza
+    price: string;
+    priceSr: string;
+    reserve: string;
+    items: Record<'robot-botanico' | 'arbol-red' | 'cabana-wifi' | 'ballena-circuito', { title: string; alt: string }>;
+  };
   process: {
     overline: string;
     heading: string;
@@ -238,6 +247,33 @@ const es: Dictionary = {
         safety: 'Límites por escrito',
         detail: 'Roles que asumo: cuidador (tercero que vela por los límites) o dom.',
         alt: 'Ilustración de un sillón tallado con un rollo de cuerda y guantes, junto a una mesa con vela, antifaz ornamental, llave y helechos.',
+      },
+    },
+  },
+  flash: {
+    overline: 'Flash reservable',
+    heading: 'Flash Ghibli-tech',
+    intro:
+      'Diseños de práctica listos para agendar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {price}. La reserva sigue la agenda del sitio.',
+    price: 'Flash $15.000',
+    priceSr: 'Precio: ',
+    reserve: 'Reservar una sesión',
+    items: {
+      'robot-botanico': {
+        title: 'Autómata y zorro',
+        alt: 'Grabado a línea de un autómata cubierto de helechos y enredaderas que sostiene un brote entre las manos, arrodillado junto a un zorro.',
+      },
+      'arbol-red': {
+        title: 'Árbol en red',
+        alt: 'Grabado a línea de una persona con capa y el cabello al viento, de pie en una loma, contemplando un árbol cuyas ramas forman una red de nodos.',
+      },
+      'cabana-wifi': {
+        title: 'Cabaña y señal',
+        alt: 'Grabado a línea de una cabaña en una colina: un gato mira un portátil en la ventana redonda, con una señal inalámbrica, una chimenea y una bicicleta junto al camino.',
+      },
+      'ballena-circuito': {
+        title: 'Ballena y circuito',
+        alt: 'Grabado a línea de una ballena con trazos de circuito dentro de un óvalo ornamental, rodeada de minisubmarinos, coral y una constelación.',
       },
     },
   },
@@ -465,6 +501,33 @@ const pt: Dictionary = {
         safety: 'Limites por escrito',
         detail: 'Papéis que assumo: cuidador (terceiro que zela pelos limites) ou dom.',
         alt: 'Ilustração de uma poltrona entalhada com um rolo de corda e luvas, ao lado de uma mesa com vela, máscara ornamental, chave e samambaias.',
+      },
+    },
+  },
+  flash: {
+    overline: 'Flash disponível',
+    heading: 'Flash Ghibli-tech',
+    intro:
+      'Desenhos de prática prontos para agendar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {price}. A reserva segue a agenda do site.',
+    price: 'Flash $15.000',
+    priceSr: 'Preço: ',
+    reserve: 'Reservar uma sessão',
+    items: {
+      'robot-botanico': {
+        title: 'Autômato e raposa',
+        alt: 'Gravura a traço de um autômato coberto de samambaias e trepadeiras que segura um broto nas mãos, ajoelhado ao lado de uma raposa.',
+      },
+      'arbol-red': {
+        title: 'Árvore em rede',
+        alt: 'Gravura a traço de uma pessoa de capa e cabelo ao vento, em pé numa colina, contemplando uma árvore cujos galhos formam uma rede de nós.',
+      },
+      'cabana-wifi': {
+        title: 'Cabana e sinal',
+        alt: 'Gravura a traço de uma cabana numa colina: um gato olha para um notebook na janela redonda, com um sinal sem fio, uma chaminé e uma bicicleta ao lado do caminho.',
+      },
+      'ballena-circuito': {
+        title: 'Baleia e circuito',
+        alt: 'Gravura a traço de uma baleia com traços de circuito dentro de um oval ornamental, cercada de minissubmarinos, coral e uma constelação.',
       },
     },
   },
