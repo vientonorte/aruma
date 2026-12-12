@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { Heading, Text } from "@/lib/design-system";
+import { pageAlternates } from "@/lib/seo";
+
+const title = "Términos de uso";
+const description =
+  "Condiciones de reserva, cancelación y uso del sitio de ĀRŪḾA: tatuaje, shibari, fotografía y sesiones dom.";
 
 export const metadata: Metadata = {
-  title: "Términos de uso",
-  description:
-    "Condiciones de reserva, cancelación y uso del sitio de ĀRŪḾA: tatuaje, shibari, fotografía y sesiones dom.",
+  ...pageAlternates("/terminos/", { title, description }),
+  title,
+  description,
 };
 
 const sections = [
