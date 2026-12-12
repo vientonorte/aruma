@@ -78,10 +78,10 @@ function srcSet(id: TattooId, view: View) {
 }
 
 const pill =
-  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none";
+  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors";
 const pillOn = "border-botanical bg-botanical text-white";
 const pillOff = "border-line bg-surface text-gris-texto hover:border-line-strong";
-const seg = "min-h-10 flex-1 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none";
+const seg = "min-h-10 flex-1 rounded-full px-3 text-xs font-medium transition-colors";
 
 export function TatuajesCatalogoSection({ locale = "es" }: { locale?: Locale }) {
   const dict = getDictionary(locale);
@@ -135,7 +135,7 @@ export function TatuajesCatalogoSection({ locale = "es" }: { locale?: Locale }) 
               type="button"
               aria-pressed={view === v}
               onClick={() => setGlobalView(v)}
-              className={"min-h-10 flex-1 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none " + (view === v ? pillOn : "text-gris-texto")}
+              className={"min-h-10 flex-1 rounded-full px-4 text-sm font-medium transition-colors " + (view === v ? pillOn : "text-gris-texto")}
             >
               {v === "design" ? t.viewDesign : t.viewSkin}
             </button>
