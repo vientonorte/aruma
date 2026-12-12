@@ -52,6 +52,11 @@ for (const file of walk(OUT).filter((f) => f.endsWith("index.html"))) {
     if (/\/qa(\/|$)/.test(og[0])) fail(`${file}: og:url de QA apunta a /aruma/qa/: ${og[0]}`);
     if (!/noindex/.test(robots) || !/nofollow/.test(robots)) fail(`${file}: QA sin noindex,nofollow (robots="${robots}")`);
   }
+  // openGraph completo en todas las páginas: un openGraph parcial pierde og:site_name, og:locale… (Bugbot, #36).
+  for (const prop of ["og:site_name", "og:locale", "og:title", "og:type"]) {
+    const n = [...html.matchAll(new RegExp(`<meta[^>]*property="${prop}"[^>]*>`, "gi"))].length;
+    if (n < 1) fail(`${file}: falta ${prop}`);
+  }
 }
 if (count === 0) fail("no hay páginas index.html en el export");
 
