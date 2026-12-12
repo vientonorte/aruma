@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { m, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '../molecules/logo';
+import { useI18n } from '@/lib/i18n/context';
 
 export interface HeaderProps {
   showSubtitle?: boolean;
@@ -28,6 +29,7 @@ export function Header({
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -48,14 +50,14 @@ export function Header({
       animate={{ opacity: 1, y: 0 }}
       className="sticky top-0 z-50 border-b border-line bg-background/95 backdrop-blur-sm"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 py-3 sm:px-6 sm:py-4 lg:px-8">
         <Logo variant="compact" size="md" showSubtitle={showSubtitle} as="p" />
 
         {navigation.length > 0 && (
           <nav
-            className="hidden items-center gap-6 md:flex"
+            className="hidden items-center gap-6 lg:flex"
             role="navigation"
-            aria-label="Navegación principal"
+            aria-label={t.header.navMain}
           >
             {navigation.map((item) => (
               <Link
@@ -74,10 +76,10 @@ export function Header({
           {navigation.length > 0 && (
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
               aria-expanded={menuOpen}
               aria-controls={menuId}
-              aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+              aria-label={menuOpen ? t.header.closeMenu : t.header.openMenu}
               onClick={() => setMenuOpen((open) => !open)}
             >
               {menuOpen ? (
@@ -98,8 +100,8 @@ export function Header({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/60 md:hidden"
-              aria-label="Cerrar menú"
+              className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+              aria-label={t.header.closeBackdrop}
               onClick={() => setMenuOpen(false)}
             />
             <m.nav
@@ -108,8 +110,8 @@ export function Header({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18 }}
-              className="absolute left-0 right-0 top-full z-50 border-b border-line bg-background px-4 py-3 shadow-lg md:hidden"
-              aria-label="Navegación móvil"
+              className="absolute left-0 right-0 top-full z-50 border-b border-line bg-background px-4 py-3 shadow-lg lg:hidden"
+              aria-label={t.header.navMobile}
             >
               <ul className="space-y-1" role="list">
                 {navigation.map((item) => (

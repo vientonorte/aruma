@@ -19,35 +19,40 @@ import {
 } from '@/lib/brand-storage';
 import type { SessionType } from '@/lib/brand.config';
 import { withBasePath } from '@/lib/site-path';
+import { useI18n } from '@/lib/i18n/context';
+import { fill, getDictionary, translateSession, type Locale } from '@/lib/i18n/dictionary';
+import { formatBusinessHours } from '@/lib/business-hours';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/instagram';
 
 /** Notas de puesta en marcha. El build público (NODE_ENV=production) no las pinta. */
 const SHOW_STUDIO_SETUP = process.env.NODE_ENV !== 'production';
 
-/** Mailto de respaldo — no expone inbox privado; solo canal público. */
+/** Mailto de respaldo — no expone inbox privado; solo canal público. Textos en el diccionario. */
 function buildReservationMailto(
   email: string,
   sessionName: string,
+  locale: Locale,
   duration?: string,
 ): string {
+  const m = getDictionary(locale).mailto;
   const sesion = duration ? `${sessionName} (${duration})` : sessionName;
-  const subject = `Reserva en ARUMA: ${sessionName}`;
+  const subject = fill(m.subject, { session: sessionName });
   const body = [
-    'Hola, equipo de ARUMA:',
+    m.greeting,
     '',
-    `Me gustaría reservar una ${sesion}.`,
+    fill(m.wantToBook, { session: sesion }),
     '',
-    'Les dejo mis datos para coordinar:',
+    m.leaveData,
     '',
-    '- Nombre:',
-    '- Días y horarios que me acomodan:',
-    '- WhatsApp o teléfono (opcional):',
-    '- Idea o referencia (lo que te gustaría explorar o fotografiar):',
-    '- Algo que debamos saber (salud, límites, accesibilidad):',
+    m.name,
+    m.schedule,
+    m.phone,
+    m.idea,
+    m.notes,
     '',
-    'Gracias, quedo a la espera de su respuesta.',
+    m.thanks,
     '',
-    'Saludos,',
+    m.signoff,
     '',
   ].join('\r\n');
   // RFC 6068: espacios como %20, no '+'. URLSearchParams usa '+' y los
@@ -55,28 +60,7 @@ function buildReservationMailto(
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-const GOOGLE_BENEFITS = [
-  {
-    icon: Calendar,
-    title: 'Disponibilidad en tiempo real',
-    description: 'En Google Calendar ves solo los cupos libres del estudio.',
-  },
-  {
-    icon: Mail,
-    title: 'Confirmación en tu Gmail',
-    description: 'Invitación automática con todos los detalles de tu cita.',
-  },
-  {
-    icon: Clock,
-    title: 'Recordatorios automáticos',
-    description: 'Google te avisa 24 h antes para que no olvides tu sesión.',
-  },
-  {
-    icon: Shield,
-    title: 'Sin dobles reservas',
-    description: 'Google bloquea el cupo al reservar; evita choques de horario.',
-  },
-];
+const BENEFIT_ICONS = [Calendar, Mail, Clock, Shield];
 
 function SessionCard({
   session,
@@ -130,9 +114,12 @@ function SessionCard({
 
 export function GoogleBookingPanel() {
   const config = useBrandConfig();
+  const { locale, t } = useI18n();
+  const b = t.booking;
+  const sessions = config.sessionTypes.map((s) => translateSession(s, locale));
+  const businessHours = formatBusinessHours(config.businessHoursRules, config.timezone, locale);
   const [selectedId, setSelectedId] = useState(config.sessionTypes[0]?.id ?? '');
-  const selectedSession =
-    config.sessionTypes.find((s) => s.id === selectedId) ?? config.sessionTypes[0];
+  const selectedSession = sessions.find((s) => s.id === selectedId) ?? sessions[0];
   const bookingUrl = resolveBookingUrlFromConfig(config, selectedSession);
   const bookingReady = isValidBookingUrl(bookingUrl);
   const contactEmail = config.contactEmail?.trim();
@@ -140,13 +127,12 @@ export function GoogleBookingPanel() {
   return (
     <Card variant="botanical" className="mx-auto w-full max-w-2xl p-5 sm:p-8">
       <div className="px-1 text-center sm:px-2">
-        <Overline>Paso 1 · Elige tu sesión</Overline>
+        <Overline>{b.step1}</Overline>
         <Heading as="h3" className="mt-2 text-xl sm:text-2xl">
-          Reserva con Google Calendar
+          {b.heading}
         </Heading>
         <Text size="sm" muted className="mx-auto mt-3 max-w-md">
-          Selecciona el tipo de sesión. Si la agenda está activa, continúas en Google Calendar
-          (cupos reales + confirmación). Si no, el botón abre un correo de reserva listo.
+          {b.intro}
         </Text>
       </div>
 
@@ -194,9 +180,9 @@ export function GoogleBookingPanel() {
         </div>
       )}
 
-      <fieldset className="mt-6 space-y-3 sm:mt-8" aria-label="Tipo de sesión">
-        <legend className="sr-only">Selecciona el tipo de sesión</legend>
-        {config.sessionTypes.map((session) => (
+      <fieldset className="mt-6 space-y-3 sm:mt-8" aria-label={b.fieldsetLabel}>
+        <legend className="sr-only">{b.legend}</legend>
+        {sessions.map((session) => (
           <SessionCard
             key={session.id}
             session={session}
@@ -216,11 +202,11 @@ export function GoogleBookingPanel() {
           className="mt-6 rounded-xl border border-line bg-background/60 p-4"
         >
           <Text size="sm" className="text-foreground">
-            <span className="font-semibold text-botanical">Paso 2 ·</span>{' '}
+            <span className="font-semibold text-botanical">{b.step2}</span>{' '}
             {bookingReady
-              ? <>Abre la agenda de Google y elige fecha y hora para{' '}
+              ? <>{b.step2Ready}{' '}
                   <span className="font-medium">{selectedSession?.name}</span>.</>
-              : <>Cuando la agenda esté activa, podrás elegir fecha y hora para{' '}
+              : <>{b.step2Pending}{' '}
                   <span className="font-medium">{selectedSession?.name}</span>.</>}
           </Text>
         </m.div>
@@ -238,18 +224,19 @@ export function GoogleBookingPanel() {
               rel="noopener noreferrer"
               className="w-full sm:w-auto"
             >
-              Continuar en Google Calendar
+              {b.continueCalendar}
             </ButtonLink>
             {contactEmail ? (
               <a
                 href={buildReservationMailto(
                   contactEmail,
-                  selectedSession?.name ?? 'sesión',
+                  selectedSession?.name ?? t.mailto.fallbackSession,
+                  locale,
                   selectedSession?.duration,
                 )}
                 className="text-sm text-muted underline underline-offset-2 hover:text-foreground"
               >
-                ¿Problemas con Calendar? Escribir a {contactEmail}
+                {fill(b.troubleCalendar, { email: contactEmail })}
               </a>
             ) : null}
           </>
@@ -259,12 +246,13 @@ export function GoogleBookingPanel() {
             size="lg"
             href={buildReservationMailto(
               contactEmail,
-              selectedSession?.name ?? 'sesión',
+              selectedSession?.name ?? t.mailto.fallbackSession,
+              locale,
               selectedSession?.duration,
             )}
             className="w-full sm:w-auto"
           >
-            Escribir para reservar
+            {b.writeToBook}
           </ButtonLink>
         ) : SHOW_STUDIO_SETUP ? (
           <div className="text-center">
@@ -281,17 +269,17 @@ export function GoogleBookingPanel() {
         ) : null}
         <Text size="sm" muted>
           {bookingReady
-            ? `Se abre en una pestaña nueva · ${config.businessHours}`
-            : config.businessHours}
+            ? fill(b.opensNewTab, { hours: businessHours })
+            : businessHours}
         </Text>
         {/* Alternativa de contacto por Instagram (Rö vía I11) */}
         <p className="text-center text-sm text-muted">
-          ¿Prefieres escribir por Instagram?{' '}
+          {t.instagram.bookingLine}{' '}
           <a
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram de Arüma: @arumachile (abre en otra pestaña)"
+            aria-label={t.instagram.ariaLabel}
             className="inline-flex min-h-11 items-center rounded px-1 font-medium text-botanical-strong underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             {INSTAGRAM_HANDLE}
@@ -301,14 +289,16 @@ export function GoogleBookingPanel() {
 
       <ul
         className="mt-8 grid gap-3 sm:grid-cols-2"
-        aria-label="Beneficios de la integración con Google"
+        aria-label={b.benefitsLabel}
       >
-        {GOOGLE_BENEFITS.map((benefit) => (
+        {b.benefits.map((benefit, i) => {
+          const Icon = BENEFIT_ICONS[i];
+          return (
           <li
             key={benefit.title}
             className="flex gap-3 rounded-lg border border-line/80 bg-background/40 p-3"
           >
-            <benefit.icon
+            <Icon
               className="mt-0.5 h-5 w-5 shrink-0 text-botanical"
               aria-hidden="true"
             />
@@ -317,7 +307,8 @@ export function GoogleBookingPanel() {
               <p className="mt-0.5 text-xs text-muted">{benefit.description}</p>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </Card>
   );

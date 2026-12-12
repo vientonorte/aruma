@@ -1,18 +1,11 @@
+import { dictionary, fill, type Locale } from './i18n/dictionary';
+
 export type BusinessHoursRule = {
   dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   open: string;
   close: string;
 };
 
-const DAY_NAMES = [
-  'Domingo',
-  'Lunes',
-  'Martes',
-  'Miércoles',
-  'Jueves',
-  'Viernes',
-  'Sábado',
-] as const;
 
 const SCHEMA_DAY_NAMES = [
   'Sunday',
@@ -38,16 +31,19 @@ function sortRules(rules: BusinessHoursRule[]): BusinessHoursRule[] {
   return [...rules].sort((a, b) => a.dayOfWeek - b.dayOfWeek);
 }
 
-function formatDayRange(start: number, end: number): string {
-  if (start === end) return DAY_NAMES[start];
-  return `${DAY_NAMES[start]} a ${DAY_NAMES[end].toLowerCase()}`;
+function formatDayRange(start: number, end: number, locale: Locale): string {
+  const { days, range } = dictionary[locale].hours;
+  if (start === end) return days[start];
+  return fill(range, { start: days[start], end: days[end].toLowerCase() });
 }
 
 export function formatBusinessHours(
   rules: BusinessHoursRule[],
   tz = DEFAULT_TIMEZONE,
+  locale: Locale = 'es',
 ): string {
-  if (rules.length === 0) return 'Horario por confirmar';
+  const h = dictionary[locale].hours;
+  if (rules.length === 0) return h.tbc;
 
   const sorted = sortRules(rules);
   const groups: { start: number; end: number; open: string; close: string }[] = [];
@@ -72,10 +68,10 @@ export function formatBusinessHours(
   }
 
   const tzLabel =
-    tz === 'America/Santiago' ? 'hora Chile continental' : `zona ${tz}`;
+    tz === 'America/Santiago' ? h.tzChile : fill(h.tzOther, { tz });
 
   const segments = groups.map(
-    (g) => `${formatDayRange(g.start, g.end)}, ${g.open}–${g.close}`,
+    (g) => `${formatDayRange(g.start, g.end, locale)}, ${g.open}–${g.close}`,
   );
 
   return `${segments.join(' · ')} (${tzLabel})`;
