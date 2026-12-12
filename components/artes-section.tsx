@@ -9,7 +9,16 @@ import { withBasePath } from "@/lib/site-path";
  * Tarjetas blancas (surface) sobre el fondo crema; texto gris-texto (#333) y verde botánico 700 (AA). Nunca #3D9461.
  */
 const ARTES = [
-  { id: "tatuaje", number: "01", src: "/img/artes/01-tatuaje.webp" },
+  {
+    id: "tatuaje",
+    number: "01",
+    src: "/img/artes/01-tatuaje-900.webp",
+    srcSet: [
+      "/img/artes/01-tatuaje-600.webp 600w",
+      "/img/artes/01-tatuaje-900.webp 900w",
+      "/img/artes/01-tatuaje-1200.webp 1200w",
+    ],
+  },
   { id: "shibari", number: "02", src: "/img/artes/02-shibari.webp" },
   { id: "fotografia", number: "03", src: "/img/artes/03-fotografia.webp" },
   { id: "sesiones-dom", number: "04", src: "/img/artes/04-sesiones-dom.webp" },
@@ -52,6 +61,15 @@ export function ArtesSection({ locale = "es" }: { locale?: Locale }) {
             >
               <img
                 src={withBasePath(arte.src)}
+                srcSet={
+                  "srcSet" in arte
+                    ? arte.srcSet.map((s) => {
+                        const [path, w] = s.split(" ");
+                        return `${withBasePath(path)} ${w}`;
+                      }).join(", ")
+                    : undefined
+                }
+                sizes={"srcSet" in arte ? "(min-width: 1184px) 532px, (min-width: 640px) 50vw, 100vw" : undefined}
                 alt={arte.alt}
                 width={1200}
                 height={1200}
