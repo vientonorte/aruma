@@ -35,7 +35,7 @@ function LogoText({ as: Tag, className, children }: { as: 'h1' | 'p'; className:
 
 const sizeStyles: Record<LogoSize, { heading: string; subtitle: string }> = {
   sm: { heading: 'text-2xl', subtitle: 'text-[0.5rem]' },
-  md: { heading: 'text-[2rem]! sm:text-5xl!', subtitle: 'text-xs' },
+  md: { heading: 'text-[1.75rem]! min-[360px]:text-[2rem]! sm:text-5xl!', subtitle: 'text-xs' },
   lg: { heading: 'text-5xl', subtitle: 'text-sm' },
   xl: { heading: 'text-7xl', subtitle: 'text-base' },
 };

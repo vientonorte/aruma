@@ -2,33 +2,45 @@ import { brandConfig } from './brand.config';
 import { toOpeningHoursSpecification } from './business-hours';
 import { isValidBookingUrl } from './brand-storage';
 import { INSTAGRAM_URL } from './instagram';
+import { localePath, translateArea, translateSession, type Locale } from './i18n/dictionary';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vientonorte.io/aruma';
-const SITE_DESCRIPTION =
-  'Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva online, con acuerdos claros y protección de tus datos.';
+const SITE_DESCRIPTION: Record<Locale, string> = {
+  es: 'Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva online, con acuerdos claros y protección de tus datos.',
+  pt: 'Tatuagem, shibari, fotografia e sessões dom em um espaço cuidado. Reserva online, com acordos claros e proteção dos seus dados.',
+};
+const IN_LANGUAGE: Record<Locale, string> = { es: 'es-CL', pt: 'pt-BR' };
 
-export function buildLocalBusinessJsonLd() {
+/** URL pública de la home en ese idioma (SITE_URL ya incluye /aruma). */
+function homeUrl(locale: Locale) {
+  return locale === 'es' ? SITE_URL : `${SITE_URL}${localePath(locale, '/')}`;
+}
+
+export function buildLocalBusinessJsonLd(locale: Locale = 'es') {
   const { location, sessionTypes } = brandConfig;
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'ĀRŪḾA',
-    description: SITE_DESCRIPTION,
-    url: SITE_URL,
+    description: SITE_DESCRIPTION[locale],
+    inLanguage: IN_LANGUAGE[locale],
+    url: homeUrl(locale),
     sameAs: [INSTAGRAM_URL],
     priceRange: '$$',
     areaServed: {
       '@type': 'AdministrativeArea',
-      name: location.area,
+      name: translateArea(location.area, locale),
     },
     openingHoursSpecification: toOpeningHoursSpecification(
       brandConfig.businessHoursRules,
     ),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Sesiones ĀRŪḾA',
-      itemListElement: sessionTypes.map((session, index) => ({
+      name: locale === 'pt' ? 'Sessões ĀRŪḾA' : 'Sesiones ĀRŪḾA',
+      itemListElement: sessionTypes.map((raw, index) => {
+        const session = translateSession(raw, locale);
+        return {
         '@type': 'Offer',
         position: index + 1,
         itemOffered: {
@@ -37,7 +49,8 @@ export function buildLocalBusinessJsonLd() {
           description: session.description,
           provider: { '@type': 'LocalBusiness', name: 'ĀRŪḾA' },
         },
-      })),
+        };
+      }),
     },
   };
 
@@ -52,7 +65,7 @@ export function buildLocalBusinessJsonLd() {
     jsonLd.address = {
       '@type': 'PostalAddress',
       addressLocality: 'Santiago',
-      addressRegion: 'Región Metropolitana',
+      addressRegion: locale === 'pt' ? 'Região Metropolitana' : 'Región Metropolitana',
       addressCountry: 'CL',
     };
   }
@@ -72,13 +85,14 @@ export function buildLocalBusinessJsonLd() {
   return jsonLd;
 }
 
-export function buildWebSiteJsonLd() {
+export function buildWebSiteJsonLd(locale: Locale = 'es') {
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'ĀRŪḾA',
-    url: SITE_URL,
-    description: SITE_DESCRIPTION,
+    url: homeUrl(locale),
+    inLanguage: IN_LANGUAGE[locale],
+    description: SITE_DESCRIPTION[locale],
   };
 
   if (isValidBookingUrl(brandConfig.bookingUrl)) {
@@ -94,7 +108,7 @@ export function buildWebSiteJsonLd() {
       },
       result: {
         '@type': 'Reservation',
-        name: 'Reserva de sesión',
+        name: locale === 'pt' ? 'Reserva de sessão' : 'Reserva de sesión',
       },
     };
   }
