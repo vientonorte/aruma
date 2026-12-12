@@ -7,11 +7,9 @@ import { Header, Footer, MotionProvider } from "@/lib/design-system";
 import { BrandConfigProvider } from "@/lib/brand-config-context";
 import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from "@/lib/json-ld";
 import { IS_QA_BUILD } from "@/lib/site-path";
+import { SITE_DESCRIPTION, SITE_TITLE, buildOpenGraph, canonicalUrl } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vientonorte.io/aruma";
-const SITE_TITLE = "ĀRŪḾA | Tatuaje, shibari, fotografía y sesiones dom";
-const SITE_DESCRIPTION =
-  "Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva online con Google Calendar, con acuerdos claros y protección de tus datos.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,21 +29,16 @@ export const metadata: Metadata = {
     "ĀRŪḾA",
     "ARUMA",
   ],
-  openGraph: {
-    type: "website",
-    locale: "es_CL",
-    url: "/",
-    siteName: "ĀRŪḾA",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-  },
+  openGraph: buildOpenGraph(canonicalUrl("/")),
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
   robots: { index: !IS_QA_BUILD, follow: !IS_QA_BUILD },
-  alternates: { canonical: "/" },
+  // Canonical siempre a producción, también en QA (/aruma/qa/ → https://vientonorte.io/aruma/).
+  // Las páginas internas definen el suyo: si no, heredarían el de la home.
+  alternates: { canonical: canonicalUrl("/") },
 };
 
 const structuredData = [buildLocalBusinessJsonLd(), buildWebSiteJsonLd()];

@@ -27,3 +27,13 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Build de QA (el canonical y og:url deben apuntar a producción)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /aruma/qa
+          NEXT_PUBLIC_SITE_URL: https://vientonorte.io/aruma/qa
+          NEXT_PUBLIC_NOINDEX: "1"
+      - name: SEO — QA (noindex, canonical = og:url → producción)
+        run: npm run seo:check
+        env:
+          SEO_MODE: qa
