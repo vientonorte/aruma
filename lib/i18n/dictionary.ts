@@ -37,6 +37,24 @@ export interface SessionText {
   priceLabel?: string;
 }
 
+
+export type CatalogSeriesId = 'flash' | 'minimal' | 'grabado' | 'stencils';
+export type CatalogItemId =
+  | 'minimal-pitagoras-bhaskara'
+  | 'minimal-penrose-feynman'
+  | 'minimal-espiral-aurea'
+  | 'minimal-espiral-aurea-sola'
+  | 'minimal-composicion-vertical'
+  | 'grabado-pitagoras-bhaskara'
+  | 'grabado-penrose-feynman'
+  | 'ignorant-espiral-aurea'
+  | 'stencil-pitagoras'
+  | 'stencil-caja-sin-gato'
+  | 'stencil-caja-schrodinger'
+  | 'stencil-gato-en-bolsa'
+  | 'stencil-cuadrados-solape';
+type CatalogPlacementId = CatalogItemId | 'robot-botanico' | 'arbol-red' | 'cabana-wifi' | 'ballena-circuito';
+
 export interface Dictionary {
   meta: { title: string; description: string; keywords: string[]; ogAlt: string };
   skipLink: string;
@@ -78,6 +96,25 @@ export interface Dictionary {
     priceSr: string;
     reserve: string;
     items: Record<'robot-botanico' | 'arbol-red' | 'cabana-wifi' | 'ballena-circuito', { title: string; alt: string }>;
+  };
+  catalog: {
+    overline: string;
+    heading: string;
+    intro: string;
+    filterLabel: string;
+    filterAll: string;
+    viewLabel: string;
+    viewDesign: string;
+    viewStencil: string;
+    viewSkin: string;
+    cardViewLabel: string; // «{title}»
+    skinBadge: string;
+    skinNote: string;
+    skinAlt: string; // «{title}», «{placement}»
+    realSize: string; // «{size}»
+    series: Record<CatalogSeriesId, { short: string; title: string; description: string }>;
+    items: Record<CatalogItemId, { title: string; alt: string }>;
+    placements: Record<CatalogPlacementId, string>;
   };
   process: {
     overline: string;
@@ -277,6 +314,114 @@ const es: Dictionary = {
         title: 'Ballena y circuito',
         alt: 'Grabado a línea de una ballena con trazos de circuito dentro de un óvalo ornamental, rodeada de minisubmarinos, coral y una constelación.',
       },
+    },
+  },
+  catalog: {
+    overline: 'Catálogo de tatuajes',
+    heading: 'Diseños para tatuar',
+    intro:
+      'Cuatro series: Flash Ghibli-tech, Minimal, Grabado e ignorant, y Stencils. Filtra por serie y alterna entre el diseño y una referencia de cómo se vería en la piel.',
+    filterLabel: 'Filtrar por serie',
+    filterAll: 'Todas',
+    viewLabel: 'Vista de todas las tarjetas',
+    viewDesign: 'Diseño',
+    viewStencil: 'Stencil',
+    viewSkin: 'En piel',
+    cardViewLabel: 'Vista de «{title}»',
+    skinBadge: 'Referencia visual en piel',
+    skinNote: 'Las vistas «En piel» son referencias visuales generadas, no fotos de trabajos realizados.',
+    skinAlt: 'Referencia visual generada: «{title}» tatuado en {placement}.',
+    realSize: 'Tamaño real: {size}',
+    series: {
+      flash: { short: 'Flash Ghibli-tech', title: 'Flash Ghibli-tech', description: '' },
+      minimal: {
+        short: 'Minimal',
+        title: 'Minimal · ciencia a línea fina',
+        description: 'Geometría y física en trazo fino: Pitágoras, Penrose–Feynman y la espiral áurea, solos o en una composición vertical.',
+      },
+      grabado: {
+        short: 'Grabado e ignorant',
+        title: 'Grabado e ignorant',
+        description: 'Las mismas ideas con más trama: grabado de líneas para piezas medianas y una versión ignorant de trazo grueso.',
+      },
+      stencils: {
+        short: 'Stencils',
+        title: 'Stencils',
+        description: 'Piezas pequeñas listas para calcar, con su tamaño real a 100 %.',
+      },
+    },
+    items: {
+      'minimal-pitagoras-bhaskara': {
+        title: 'Pitágoras (Bhaskara)',
+        alt: 'Cuadrado a línea fina dividido en cuatro triángulos alrededor de un cuadrado central con un punto: la demostración de Bhaskara del teorema de Pitágoras.',
+      },
+      'minimal-penrose-feynman': {
+        title: 'Penrose–Feynman',
+        alt: 'Rombo a línea fina con curvas que nacen de un vértice, inspirado en los diagramas de Penrose y de Feynman.',
+      },
+      'minimal-espiral-aurea': {
+        title: 'Espiral áurea',
+        alt: 'Rectángulo áureo a línea fina subdividido en cuadrados, con la espiral que los recorre.',
+      },
+      'minimal-espiral-aurea-sola': {
+        title: 'Espiral áurea sola',
+        alt: 'Espiral áurea a línea fina, sola, sin la grilla de cuadrados.',
+      },
+      'minimal-composicion-vertical': {
+        title: 'Composición vertical',
+        alt: 'Composición vertical a línea fina: arriba el cuadrado de Pitágoras, al centro el rombo de Penrose–Feynman y abajo el rectángulo áureo.',
+      },
+      'grabado-pitagoras-bhaskara': {
+        title: 'Pitágoras grabado',
+        alt: 'Grabado cuadrado con la demostración de Bhaskara en tramas de líneas y la ecuación a² + b² = c² al pie.',
+      },
+      'grabado-penrose-feynman': {
+        title: 'Penrose–Feynman grabado',
+        alt: 'Grabado en arco: un rombo con paisaje de montaña y una pequeña figura, nubes, luna y estrellas, y la integral de camino de Feynman al pie.',
+      },
+      'ignorant-espiral-aurea': {
+        title: 'Espiral áurea ignorant',
+        alt: 'Dibujo de trazo grueso estilo ignorant: rectángulo áureo con su espiral, una estrella, una cruz, puntos, la letra phi, un brote y un caracol.',
+      },
+      'stencil-pitagoras': {
+        title: 'Pitágoras',
+        alt: 'Stencil a línea: tres cuadrados sobre los lados de un triángulo, con una línea punteada vertical y un punto.',
+      },
+      'stencil-caja-sin-gato': {
+        title: 'Caja (sin gato)',
+        alt: 'Stencil a línea de una caja de cartón abierta y vacía.',
+      },
+      'stencil-caja-schrodinger': {
+        title: 'Caja de Schrödinger',
+        alt: 'Stencil a línea de una caja abierta con la silueta punteada de un gato en su cara frontal.',
+      },
+      'stencil-gato-en-bolsa': {
+        title: 'Gato en bolsa',
+        alt: 'Stencil a línea de un gato negro de ojos amarillos asomado dentro de una bolsa.',
+      },
+      'stencil-cuadrados-solape': {
+        title: 'Cuadrados con solape',
+        alt: 'Stencil de dos cuadrados a línea que se superponen, con la zona compartida rellena en negro.',
+      },
+    },
+    placements: {
+      'robot-botanico': 'el antebrazo',
+      'arbol-red': 'el antebrazo',
+      'cabana-wifi': 'la pantorrilla',
+      'ballena-circuito': 'el brazo y el hombro',
+      'minimal-pitagoras-bhaskara': 'el antebrazo',
+      'minimal-penrose-feynman': 'el antebrazo',
+      'minimal-espiral-aurea': 'el antebrazo',
+      'minimal-espiral-aurea-sola': 'el antebrazo',
+      'minimal-composicion-vertical': 'el antebrazo',
+      'grabado-pitagoras-bhaskara': 'el brazo',
+      'grabado-penrose-feynman': 'el antebrazo',
+      'ignorant-espiral-aurea': 'la pierna',
+      'stencil-pitagoras': 'el antebrazo',
+      'stencil-caja-sin-gato': 'la muñeca',
+      'stencil-caja-schrodinger': 'el antebrazo',
+      'stencil-gato-en-bolsa': 'el antebrazo',
+      'stencil-cuadrados-solape': 'la muñeca',
     },
   },
   process: {
@@ -532,6 +677,114 @@ const pt: Dictionary = {
         title: 'Baleia e circuito',
         alt: 'Gravura a traço de uma baleia com traços de circuito dentro de um oval ornamental, cercada de minissubmarinos, coral e uma constelação.',
       },
+    },
+  },
+  catalog: {
+    overline: 'Catálogo de tatuagens',
+    heading: 'Desenhos para tatuar',
+    intro:
+      'Quatro séries: Flash Ghibli-tech, Minimal, Gravura e ignorant, e Stencils. Filtre por série e alterne entre o desenho e uma referência de como ficaria na pele.',
+    filterLabel: 'Filtrar por série',
+    filterAll: 'Todas',
+    viewLabel: 'Vista de todos os cartões',
+    viewDesign: 'Desenho',
+    viewStencil: 'Stencil',
+    viewSkin: 'Na pele',
+    cardViewLabel: 'Vista de «{title}»',
+    skinBadge: 'Referência visual na pele',
+    skinNote: 'As vistas «Na pele» são referências visuais geradas, não fotos de trabalhos realizados.',
+    skinAlt: 'Referência visual gerada: «{title}» tatuado {placement}.',
+    realSize: 'Tamanho real: {size}',
+    series: {
+      flash: { short: 'Flash Ghibli-tech', title: 'Flash Ghibli-tech', description: '' },
+      minimal: {
+        short: 'Minimal',
+        title: 'Minimal · ciência a traço fino',
+        description: 'Geometria e física em traço fino: Pitágoras, Penrose–Feynman e a espiral áurea, sozinhos ou numa composição vertical.',
+      },
+      grabado: {
+        short: 'Gravura e ignorant',
+        title: 'Gravura e ignorant',
+        description: 'As mesmas ideias com mais trama: gravura a traço para peças médias e uma versão ignorant de traço grosso.',
+      },
+      stencils: {
+        short: 'Stencils',
+        title: 'Stencils',
+        description: 'Peças pequenas prontas para decalque, com tamanho real a 100 %.',
+      },
+    },
+    items: {
+      'minimal-pitagoras-bhaskara': {
+        title: 'Pitágoras (Bhaskara)',
+        alt: 'Quadrado a traço fino dividido em quatro triângulos em torno de um quadrado central com um ponto: a demonstração de Bhaskara do teorema de Pitágoras.',
+      },
+      'minimal-penrose-feynman': {
+        title: 'Penrose–Feynman',
+        alt: 'Losango a traço fino com curvas que nascem de um vértice, inspirado nos diagramas de Penrose e de Feynman.',
+      },
+      'minimal-espiral-aurea': {
+        title: 'Espiral áurea',
+        alt: 'Retângulo áureo a traço fino subdividido em quadrados, com a espiral que os percorre.',
+      },
+      'minimal-espiral-aurea-sola': {
+        title: 'Só a espiral áurea',
+        alt: 'Espiral áurea a traço fino, sozinha, sem a grade de quadrados.',
+      },
+      'minimal-composicion-vertical': {
+        title: 'Composição vertical',
+        alt: 'Composição vertical a traço fino: em cima o quadrado de Pitágoras, no centro o losango de Penrose–Feynman e embaixo o retângulo áureo.',
+      },
+      'grabado-pitagoras-bhaskara': {
+        title: 'Pitágoras em gravura',
+        alt: 'Gravura quadrada com a demonstração de Bhaskara em tramas de linhas e a equação a² + b² = c² embaixo.',
+      },
+      'grabado-penrose-feynman': {
+        title: 'Penrose–Feynman em gravura',
+        alt: 'Gravura em arco: um losango com paisagem de montanha e uma pequena figura, nuvens, lua e estrelas, e a integral de caminho de Feynman embaixo.',
+      },
+      'ignorant-espiral-aurea': {
+        title: 'Espiral áurea ignorant',
+        alt: 'Desenho de traço grosso estilo ignorant: retângulo áureo com sua espiral, uma estrela, uma cruz, pontos, a letra phi, um broto e um caracol.',
+      },
+      'stencil-pitagoras': {
+        title: 'Pitágoras',
+        alt: 'Stencil a traço: três quadrados sobre os lados de um triângulo, com uma linha pontilhada vertical e um ponto.',
+      },
+      'stencil-caja-sin-gato': {
+        title: 'Caixa (sem gato)',
+        alt: 'Stencil a traço de uma caixa de papelão aberta e vazia.',
+      },
+      'stencil-caja-schrodinger': {
+        title: 'Caixa de Schrödinger',
+        alt: 'Stencil a traço de uma caixa aberta com a silhueta pontilhada de um gato na face frontal.',
+      },
+      'stencil-gato-en-bolsa': {
+        title: 'Gato na sacola',
+        alt: 'Stencil a traço de um gato preto de olhos amarelos espiando de dentro de uma sacola.',
+      },
+      'stencil-cuadrados-solape': {
+        title: 'Quadrados sobrepostos',
+        alt: 'Stencil de dois quadrados a traço que se sobrepõem, com a área em comum preenchida de preto.',
+      },
+    },
+    placements: {
+      'robot-botanico': 'no antebraço',
+      'arbol-red': 'no antebraço',
+      'cabana-wifi': 'na panturrilha',
+      'ballena-circuito': 'no braço e no ombro',
+      'minimal-pitagoras-bhaskara': 'no antebraço',
+      'minimal-penrose-feynman': 'no antebraço',
+      'minimal-espiral-aurea': 'no antebraço',
+      'minimal-espiral-aurea-sola': 'no antebraço',
+      'minimal-composicion-vertical': 'no antebraço',
+      'grabado-pitagoras-bhaskara': 'no braço',
+      'grabado-penrose-feynman': 'no antebraço',
+      'ignorant-espiral-aurea': 'na perna',
+      'stencil-pitagoras': 'no antebraço',
+      'stencil-caja-sin-gato': 'no pulso',
+      'stencil-caja-schrodinger': 'no antebraço',
+      'stencil-gato-en-bolsa': 'no antebraço',
+      'stencil-cuadrados-solape': 'no pulso',
     },
   },
   process: {
