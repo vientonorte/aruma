@@ -27,3 +27,15 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: SEO (canonical, hreflang, sitemap y vercel.json) — producción
+        run: npm run seo:check
+      - name: Build de QA (el canonical debe apuntar a producción)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /aruma/qa
+          NEXT_PUBLIC_SITE_URL: https://vientonorte.io/aruma/qa
+          NEXT_PUBLIC_NOINDEX: "1"
+      - name: SEO — QA (noindex, canonical a producción, sitemap vacío)
+        run: npm run seo:check
+        env:
+          SEO_MODE: qa
