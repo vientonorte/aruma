@@ -43,7 +43,7 @@ export function FlashGhibliTechSection({ locale = "es" }: { locale?: Locale }) {
                 <img
                   src={srcFor(id, 864)}
                   srcSet={srcSet(id)}
-                  sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 1184px) 532px, (min-width: 640px) 50vw, 100vw"
                   alt={flash.alt}
                   width={864}
                   height={1152}

@@ -69,7 +69,7 @@ export function ArtesSection({ locale = "es" }: { locale?: Locale }) {
                       }).join(", ")
                     : undefined
                 }
-                sizes={"srcSet" in arte ? "(min-width: 1024px) 28rem, (min-width: 640px) 50vw, 100vw" : undefined}
+                sizes={"srcSet" in arte ? "(min-width: 1184px) 532px, (min-width: 640px) 50vw, 100vw" : undefined}
                 alt={arte.alt}
                 width={1200}
                 height={1200}
