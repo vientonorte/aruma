@@ -1,0 +1,64 @@
+name: Figma flash sync
+
+# Sincroniza el Catálogo flash (public/flash/) desde Figma, página 58:2 (ver public/flash/config.json).
+# - Todas las noches ~03:00 hora de Chile (06:00 UTC; en horario de verano son las 03:00 con UTC-3) y a mano.
+# - Sin el secreto FIGMA_TOKEN el job termina en verde con un aviso (Rö lo agrega en Settings → Secrets → Actions).
+# - Solo hace commit si hay diferencias. Permisos mínimos: contents: write solo en este job.
+# - Un commit hecho con GITHUB_TOKEN no dispara CI ni el deploy de Pages (regla de GitHub). Para que
+#   el commit de sincronización pase por CI y publique solo, crear el secreto opcional FLASH_SYNC_PUSH_TOKEN
+#   (token con permiso de contenido sobre este repo). Sin él, el commit queda en la rama y se publica
+#   con el flujo normal de PR/merge.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Forzar re-exportación aunque la versión de Figma no haya cambiado"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: figma-flash-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'vientonorte/aruma'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          token: ${{ secrets.FLASH_SYNC_PUSH_TOKEN || github.token }}
+          persist-credentials: true
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Sincronizar desde Figma
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+          FORCE: ${{ inputs.force }}
+        run: node scripts/flash/figma-sync.mjs
+      - name: Commit si hay cambios
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- public/flash)" ]; then
+            echo "Sin cambios: no se hace commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- public/flash
+          git commit -m "chore(flash): sincroniza catálogo desde Figma"
+          git push origin "HEAD:${REF_NAME}"

@@ -79,6 +79,7 @@ export function LocaleRootLayout({
                 navigation={[
                   { label: t.nav.servicios, href: l('/#servicios') },
                   { label: t.nav.proceso, href: l('/#proceso') },
+                  { label: t.nav.flash, href: l('/flash/') },
                   { label: t.nav.reservar, href: l('/#reserva') },
                   { label: t.nav.ubicacion, href: l('/#ubicacion') },
                   // QA I11 (PR #35): en /pt/ no se muestra el enlace «Design System →» (página técnica solo en español).
@@ -100,6 +101,7 @@ export function LocaleRootLayout({
                       { label: t.footer.links.shibari, href: l('/#shibari') },
                       { label: t.footer.links.fotografia, href: l('/#fotografia') },
                       { label: t.footer.links.sesionesDom, href: l('/#sesiones-dom') },
+                      { label: t.footer.links.flash, href: l('/flash/') },
                       { label: t.footer.links.reserve, href: l('/#reserva') },
                       { label: t.footer.links.location, href: l('/#ubicacion') },
                     ],

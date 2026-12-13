@@ -1,0 +1,71 @@
+{
+  "$comment": "Configuración del Catálogo flash. Precio y tramos los define Rö: aquí solo se parametriza; no hay tramos inventados.",
+  "price": {
+    "currency": "CLP",
+    "base": 15000,
+    "base_source": "Precio flash publicado hoy en el sitio (home, sección Flash Ghibli-tech): $15.000 CLP.",
+    "display": {
+      "es": "desde {amount}",
+      "pt": "a partir de {amount}"
+    },
+    "tiers": [],
+    "tiers_note": "Vacío a propósito: Rö define los tramos por tamaño. Formato por tramo: { \"max_mm\": 50, \"price\": 15000 } (max_mm = lado mayor de referencia)."
+  },
+  "size": {
+    "px_per_mm": 4,
+    "note": "Tamaño de referencia: en Figma cada diseño mide 200 px de alto = 50 mm (px_per_mm = 4); coincide con size_mm del manifest de trazos. Es referencia de catálogo, no medida de piel."
+  },
+  "figma": {
+    "file_key": "9qC19XZwmYCZz0SbGnlSlH",
+    "page_id": "58:2",
+    "page_name": "Trazos individuales · 2026-12-13",
+    "section_ids": [
+      "58:3",
+      "58:4",
+      "58:5",
+      "58:6",
+      "58:7",
+      "58:8",
+      "58:9",
+      "58:10"
+    ],
+    "excluded_section_ids": [
+      "58:11"
+    ],
+    "excluded_note": "58:11 «Personajes Ghibli — apartado»: fuera del catálogo."
+  },
+  "themes": {
+    "botanica": {
+      "es": "Botánica",
+      "pt": "Botânica"
+    },
+    "cafe": {
+      "es": "Café",
+      "pt": "Café"
+    },
+    "tech-retro": {
+      "es": "Tech retro",
+      "pt": "Tech retrô"
+    },
+    "matematica-geometria": {
+      "es": "Matemática y geometría",
+      "pt": "Matemática e geometria"
+    },
+    "animales": {
+      "es": "Animales",
+      "pt": "Animais"
+    },
+    "simbolos-mistico": {
+      "es": "Símbolos y místico",
+      "pt": "Símbolos e místico"
+    },
+    "flash-tradicional": {
+      "es": "Flash tradicional",
+      "pt": "Flash tradicional"
+    },
+    "matematicos-1-200": {
+      "es": "Matemáticos 1–200",
+      "pt": "Matemáticos 1–200"
+    }
+  }
+}

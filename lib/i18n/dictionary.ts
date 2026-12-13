@@ -58,7 +58,7 @@ type CatalogPlacementId = CatalogItemId | 'robot-botanico' | 'arbol-red' | 'caba
 export interface Dictionary {
   meta: { title: string; description: string; keywords: string[]; ogAlt: string };
   skipLink: string;
-  nav: { servicios: string; proceso: string; reservar: string; ubicacion: string; designSystem: string };
+  nav: { servicios: string; proceso: string; reservar: string; ubicacion: string; designSystem: string; flash: string };
   header: {
     navMain: string;
     navMobile: string;
@@ -95,6 +95,7 @@ export interface Dictionary {
     price: string;
     priceSr: string;
     reserve: string;
+    catalogLink: string;
     items: Record<'robot-botanico' | 'arbol-red' | 'cabana-wifi' | 'ballena-circuito', { title: string; alt: string }>;
   };
   catalog: {
@@ -182,10 +183,36 @@ export interface Dictionary {
       location: string;
       privacy: string;
       terms: string;
+      flash: string;
       /** Nota junto a los legales en /pt/ (están solo en español). */
       legalNote: string;
     };
     rights: string; // «{year}»
+  };
+  flashCatalog: {
+    metaTitle: string;
+    metaDescription: string; // «{count}»
+    overline: string;
+    heading: string;
+    intro: string;
+    priceNote: string;
+    tiersTitle: string;
+    tierRow: string; // «{size}», «{price}»
+    filterLabel: string;
+    filterAll: string;
+    showing: string; // «{shown}», «{total}»
+    showMore: string; // «{n}»
+    quote: string;
+    quoteSr: string; // «{title}»
+    refSize: string; // «{size}»
+    refNote: string;
+    reserveHeading: string;
+    reserveLink: string;
+    backHome: string;
+    mailtoSubject: string; // «{title}», «{id}»
+    mailtoWant: string; // «{title}», «{id}»
+    mailtoSize: string; // «{size}»
+    mailtoPrice: string; // «{price}»
   };
   instagram: {
     /** Nombre accesible del enlace @arumachile (incluye el texto visible, WCAG 2.5.3). */
@@ -220,6 +247,7 @@ const es: Dictionary = {
     reservar: 'Reservar',
     ubicacion: 'Ubicación',
     designSystem: 'Design System →',
+    flash: 'Catálogo flash',
   },
   header: {
     navMain: 'Navegación principal',
@@ -297,6 +325,7 @@ const es: Dictionary = {
     price: 'Flash $15.000',
     priceSr: 'Precio: ',
     reserve: 'Reservar una sesión',
+    catalogLink: 'Ver el catálogo flash completo',
     items: {
       'robot-botanico': {
         title: 'Autómata y zorro',
@@ -549,8 +578,36 @@ const es: Dictionary = {
       legalNote: '',
       privacy: 'Política de privacidad',
       terms: 'Términos de uso',
+      flash: 'Catálogo flash',
     },
     rights: '© {year} ĀRŪḾA. Todos los derechos reservados.',
+  },
+  flashCatalog: {
+    metaTitle: 'Catálogo flash',
+    metaDescription:
+      'Catálogo flash de ĀRŪḾA: {count} diseños a línea ordenados por tema. Elige uno y cotiza tu tatuaje flash.',
+    overline: 'Catálogo flash',
+    heading: 'Elige tu flash',
+    intro:
+      'Diseños a línea listos para tatuar, ordenados por tema. Filtra, elige uno y toca «Cotizar»: se abre un correo con el diseño y su tamaño de referencia ya escritos.',
+    priceNote: 'Precio base del flash. El valor final se confirma al cotizar.',
+    tiersTitle: 'Precio por tamaño',
+    tierRow: 'Hasta {size} mm: {price}',
+    filterLabel: 'Filtrar por tema',
+    filterAll: 'Todos',
+    showing: 'Mostrando {shown} de {total} diseños',
+    showMore: 'Mostrar {n} más',
+    quote: 'Cotizar',
+    quoteSr: ' {title} (abre tu correo)',
+    refSize: 'Tamaño de referencia: {size}',
+    refNote: 'El tamaño de referencia es el del diseño en el catálogo; el tamaño final se ajusta contigo.',
+    reserveHeading: '¿Prefieres reservar directo?',
+    reserveLink: 'Ir a reservar una sesión',
+    backHome: 'Volver al inicio',
+    mailtoSubject: 'Cotización flash: {title} ({id})',
+    mailtoWant: 'Me gustaría cotizar el flash «{title}» (código {id}).',
+    mailtoSize: 'Tamaño de referencia: {size}.',
+    mailtoPrice: 'Precio base publicado: {price}.',
   },
   instagram: {
     ariaLabel: 'Instagram de Arüma: @arumachile (abre en otra pestaña)',
@@ -583,6 +640,7 @@ const pt: Dictionary = {
     reservar: 'Reservar',
     ubicacion: 'Localização',
     designSystem: 'Design System →',
+    flash: 'Catálogo flash',
   },
   header: {
     navMain: 'Navegação principal',
@@ -660,6 +718,7 @@ const pt: Dictionary = {
     price: 'Flash $15.000 CLP',
     priceSr: 'Preço: ',
     reserve: 'Reservar uma sessão',
+    catalogLink: 'Ver o catálogo flash completo',
     items: {
       'robot-botanico': {
         title: 'Autômato e raposa',
@@ -917,8 +976,36 @@ const pt: Dictionary = {
       legalNote: '(em espanhol)',
       privacy: 'Política de privacidade',
       terms: 'Termos de uso',
+      flash: 'Catálogo flash',
     },
     rights: '© {year} ĀRŪḾA. Todos os direitos reservados.',
+  },
+  flashCatalog: {
+    metaTitle: 'Catálogo flash',
+    metaDescription:
+      'Catálogo flash da ĀRŪḾA: {count} desenhos em traço organizados por tema. Escolha um e peça o orçamento da sua tatuagem flash.',
+    overline: 'Catálogo flash',
+    heading: 'Escolha seu flash',
+    intro:
+      'Desenhos em traço prontos para tatuar, organizados por tema. Filtre, escolha um e toque em «Orçar»: abre-se um e-mail com o desenho e o tamanho de referência já escritos.',
+    priceNote: 'Preço base do flash. O valor final é confirmado no orçamento.',
+    tiersTitle: 'Preço por tamanho',
+    tierRow: 'Até {size} mm: {price}',
+    filterLabel: 'Filtrar por tema',
+    filterAll: 'Todos',
+    showing: 'Mostrando {shown} de {total} desenhos',
+    showMore: 'Mostrar mais {n}',
+    quote: 'Orçar',
+    quoteSr: ' {title} (abre seu e-mail)',
+    refSize: 'Tamanho de referência: {size}',
+    refNote: 'O tamanho de referência é o do desenho no catálogo; o tamanho final é ajustado com você.',
+    reserveHeading: 'Prefere reservar direto?',
+    reserveLink: 'Ir para reservar uma sessão',
+    backHome: 'Voltar ao início',
+    mailtoSubject: 'Orçamento flash: {title} ({id})',
+    mailtoWant: 'Gostaria de pedir um orçamento do flash «{title}» (código {id}).',
+    mailtoSize: 'Tamanho de referência: {size}.',
+    mailtoPrice: 'Preço base publicado: {price}.',
   },
   instagram: {
     ariaLabel: 'Instagram da Arüma: @arumachile (abre em outra aba)',
