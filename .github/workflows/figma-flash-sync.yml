@@ -1,0 +1,226 @@
+# Catálogo flash · sincronización desde Figma.
+#
+# Dos jobs, sin token de escritura mientras corre código del repo o de dependencias:
+#   validate  (contents: read, Environment «figma-sync»): sync + guardias + lint/test/build; sube public/flash como artefacto.
+#   publish   (contents: read; las escrituras usan FLASH_SYNC_PUSH_TOKEN): sin npm. Baja el artefacto, repite las guardias,
+#             commit, push a chore/flash-sync con credencial efímera y PR a main.
+# Nunca empuja a main. Detalle y pasos humanos: docs/CATALOGO-FLASH.md.
+name: Catálogo flash · sync Figma
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # 03:00 en horario de verano de Chile (02:00 en invierno)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-exportar todo aunque la versión de Figma no haya cambiado"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: figma-flash-sync
+  cancel-in-progress: false
+
+env:
+  SYNC_BRANCH: chore/flash-sync
+
+jobs:
+  validate:
+    # Solo desde main (el cron ya corre en main; workflow_dispatch desde otra rama no pasa). El Environment también se limita a main.
+    if: github.repository == 'vientonorte/aruma' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: figma-sync
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.guard.outputs.changed }}
+      base_sha: ${{ steps.base.outputs.sha }}
+      seen_sha: ${{ steps.base.outputs.seen }}
+    steps:
+      - name: Preflight — FLASH_SYNC_PUSH_TOKEN (obligatorio)
+        id: preflight
+        env:
+          HAS_PUSH_TOKEN: ${{ secrets.FLASH_SYNC_PUSH_TOKEN != '' }}
+        run: |
+          if [ "$HAS_PUSH_TOKEN" != "true" ]; then
+            msg="FLASH_SYNC_PUSH_TOKEN no está configurado en el Environment «figma-sync»: no se sincroniza ni se abre ningún PR (no es un error). Sin ese token el PR no podría pasar el check build exigido por el ruleset de main. Ver docs/CATALOGO-FLASH.md."
+            echo "::notice title=Catálogo flash::$msg"
+            echo "### Catálogo flash" >> "$GITHUB_STEP_SUMMARY"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout de main (sin credenciales persistidas)
+        if: steps.preflight.outputs.ok == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Base y rama de sync tal como están ahora
+        id: base
+        if: steps.preflight.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # SHA de chore/flash-sync ANTES del sync (vacío si no existe); el repo es público, no hace falta credencial.
+          seen=$(git ls-remote --heads "https://github.com/${GITHUB_REPOSITORY}.git" "refs/heads/${SYNC_BRANCH}" | cut -f1)
+          echo "seen=$seen" >> "$GITHUB_OUTPUT"
+          echo "chore/flash-sync visto en: ${seen:-<no existe>}"
+
+      - name: Setup Node
+        if: steps.preflight.outputs.ok == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # FIGMA_TOKEN vive en el Environment «figma-sync» (solo main). Solo este paso lo ve y corre antes de npm ci.
+      - name: Sincronizar desde Figma
+        if: steps.preflight.outputs.ok == 'true'
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+          FORCE: ${{ inputs.force }}
+        run: node scripts/flash/figma-sync.mjs
+
+      - name: Guardia — solo public/flash/** y árbol válido
+        id: guard
+        if: steps.preflight.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          node scripts/flash/guard-staged.mjs --stage
+          node scripts/flash/verify.mjs
+
+      - name: Validación (igual que ci.yml)
+        if: steps.guard.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run lint
+          npm run flash:test
+          npm run build
+          npm run seo:check
+
+      - name: Validación — build de QA
+        if: steps.guard.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run seo:check
+        env:
+          NEXT_PUBLIC_BASE_PATH: /aruma/qa
+          NEXT_PUBLIC_SITE_URL: https://vientonorte.io/aruma/qa
+          NEXT_PUBLIC_NOINDEX: "1"
+          SEO_MODE: qa
+
+      - name: Guardia final — la validación no tocó nada fuera de public/flash/**
+        if: steps.guard.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          node scripts/flash/guard-staged.mjs --stage
+          node scripts/flash/verify.mjs
+
+      - name: Subir resultado (artefacto)
+        if: steps.guard.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: flash-sync
+          path: public/flash/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: validate
+    if: needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: figma-sync
+    # El GITHUB_TOKEN queda solo-lectura: la escritura (push y PR) usa FLASH_SYNC_PUSH_TOKEN, que sí dispara el CI del PR.
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout del mismo main que se validó (sin credenciales persistidas)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.validate.outputs.base_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Descargar resultado
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: flash-sync
+          path: ${{ runner.temp }}/flash-sync
+
+      # Sin npm ni build en este job. Solo node (scripts del propio repo, sin dependencias).
+      - name: Aplicar y repetir las guardias
+        run: |
+          set -euo pipefail
+          rm -rf public/flash
+          cp -r "${RUNNER_TEMP}/flash-sync" public/flash
+          node scripts/flash/guard-staged.mjs --stage
+          node scripts/flash/verify.mjs
+
+      - name: Commit local
+        run: |
+          set -euo pipefail
+          case "$SYNC_BRANCH" in main|master|qa) echo "::error::rama de sync no permitida"; exit 1;; esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$SYNC_BRANCH"
+          git commit -q -m "chore(flash): sincroniza catálogo desde Figma"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+
+      - name: Push a chore/flash-sync (credencial efímera) y PR a main
+        env:
+          PUSH_TOKEN: ${{ secrets.FLASH_SYNC_PUSH_TOKEN }}
+          SEEN_SHA: ${{ needs.validate.outputs.seen_sha }}
+        run: |
+          set -euo pipefail
+          # ¿La rama ya tiene exactamente este árbol? Entonces no se empuja (sin commits repetidos).
+          skip=false
+          if [ -n "$SEEN_SHA" ] && git fetch -q --depth=1 origin "refs/heads/${SYNC_BRANCH}"; then
+            if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$tree" ]; then skip=true; fi
+          fi
+          if [ "$skip" = "true" ]; then
+            echo "chore/flash-sync ya contiene este mismo árbol: no se empuja."
+          else
+            # Credencial solo en variables de entorno de ESTE paso (nada en .git/config ni en argv).
+            auth=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
+            echo "::add-mask::$auth"
+            export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+            # Solo sobre la rama fija y solo si sigue en el SHA que se vio antes del sync (vacío = no debe existir).
+            git push --force-with-lease="refs/heads/${SYNC_BRANCH}:${SEEN_SHA}" origin "HEAD:refs/heads/${SYNC_BRANCH}"
+          fi
+
+          body=$(printf '%s\n' \
+            "Sincronización automática del Catálogo flash desde Figma (Action \`figma-flash-sync\`)." \
+            "" \
+            "### Historia de usuario (HU)" \
+            "Como Rö quiero que el catálogo flash se actualice desde Figma sin tocar código y sin publicar nada sin revisión." \
+            "" \
+            "### Criterios de aceptación (CMA)" \
+            "- Solo cambian archivos de \`public/flash/\` (SVG, \`catalog.json\`, \`sync-state.json\`); ni renombres ni modos raros." \
+            "- Cada SVG pasó el parser XML estricto con allowlist; ninguno trae script, estilos, enlaces externos ni prefijos de namespace." \
+            "- No entra la sección Ghibli (58:11). Las referencias «Ref.» no se reutilizan." \
+            "" \
+            "### Definition of Done (DoD)" \
+            "- Validación inline en verde (lint, pruebas del saneador, build, seo:check, build QA) y CI de este PR en verde." \
+            "- Revisión de TL y Hackdr antes del merge. Si TL o Hackdr suben un arreglo a esta rama, el siguiente sync NO lo pisa: el push falla por el lease y hay que resolverlo a mano." \
+            "" \
+            "Tarjeta: https://trello.com/c/rzfBDGtA")
+          export GH_TOKEN="$PUSH_TOKEN"
+          num=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then
+            gh pr edit "$num" --repo "$GITHUB_REPOSITORY" --body "$body"
+            echo "PR #${num} actualizado."
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$SYNC_BRANCH" \
+              --title "chore(flash): sincroniza catálogo desde Figma" --body "$body"
+          fi
