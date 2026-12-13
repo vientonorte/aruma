@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Simula los pasos «Commit local» y «Push … y PR» del job publish con un origin local (repo bare) y un gh de mentira.
+# Extrae los bloques run: tal cual del workflow, así que prueba el YAML real.
+#   bash scripts/flash/e2e/publish-sim.sh [carpeta-de-salida]
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../../.." && pwd)"
+OUT="$1"; [ -z "$OUT" ] && OUT=/workspace/aruma-flash-sync-e2e
+mkdir -p "$OUT/logs"; LOG="$OUT/logs/publish-sim.log"; : > "$LOG"; RES="$OUT/results-publish.txt"; : > "$RES"
+W="$(mktemp -d)"; pass=0; fail=0
+python3 - "$REPO/.github/workflows/figma-flash-sync.yml" "$W" <<'PY'
+import sys, yaml
+d = yaml.safe_load(open(sys.argv[1])); w = sys.argv[2]
+for step in d["jobs"]["publish"]["steps"]:
+    n = step.get("name", "")
+    if n == "Commit local": open(w + "/commit.sh", "w").write(step["run"])
+    if n.startswith("Push a chore/flash-sync"): open(w + "/push.sh", "w").write(step["run"])
+PY
+ok() { if eval "$2" >> "$LOG" 2>&1; then echo "PASS  $1" | tee -a "$RES"; pass=$((pass+1)); else echo "FAIL  $1" | tee -a "$RES"; fail=$((fail+1)); fi; }
+mkdir -p "$W/bin"; cat > "$W/bin/gh" <<'EOF'
+#!/usr/bin/env bash
+echo "gh $*" >> "$GH_LOG"
+if [ "$1 $2" = "pr list" ]; then [ -f "$GH_STATE" ] && echo 7; exit 0; fi
+if [ "$1 $2" = "pr create" ]; then touch "$GH_STATE"; echo "https://example.invalid/pull/7"; fi
+exit 0
+EOF
+chmod +x "$W/bin/gh"
+export PATH="$W/bin:$PATH" GH_LOG="$W/gh.log" GH_STATE="$W/gh.state" GITHUB_REPOSITORY=vientonorte/aruma SYNC_BRANCH=chore/flash-sync GITHUB_ENV="$W/env" RUNNER_TEMP="$W"
+git init -q --bare "$W/origin.git"
+mkdir "$W/w" && cd "$W/w" && git init -q -b main && mkdir -p public/flash/img && echo '[]' > public/flash/catalog.json && echo '<svg/>' > public/flash/img/a-01.svg
+git add -A && git -c user.name=t -c user.email=t@t commit -qm base && git remote add origin "$W/origin.git" && git push -q origin main
+newstate() { git checkout -q -f main; git clean -qfd; echo "$1" > public/flash/catalog.json; git add -A -- public/flash; }
+runpub() {  # $1 = SEEN_SHA
+  : > "$W/env"
+  ( export SEEN_SHA="$1" PUSH_TOKEN="ghp_FAKETOKEN123"; git branch -D chore/flash-sync -q 2>/dev/null; bash -e "$W/commit.sh" && set -a && . "$W/env" && set +a && bash -e "$W/push.sh" )
+}
+echo "== A: la rama no existe: push + PR nuevo =="
+newstate '[1]'; runpub ""; code=$?
+ok "A exit 0" "[ $code -eq 0 ]"
+ok "A la rama quedó en origin" "git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync"
+ok "A se creó el PR (gh pr create)" "grep -q 'pr create' $GH_LOG"
+ok "A el token no quedó en .git/config del checkout" "! grep -rq FAKETOKEN .git/config"
+SEEN=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
+echo "== B: mismo árbol otra vez: no se empuja, el PR se edita =="
+: > "$GH_LOG"; newstate '[1]'; runpub "$SEEN"; code=$?
+ok "B exit 0" "[ $code -eq 0 ]"
+ok "B la rama de origin no cambió" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$SEEN\" ]"
+ok "B PR editado (gh pr edit), no creado" "grep -q 'pr edit' $GH_LOG && ! grep -q 'pr create' $GH_LOG"
+echo "== C: árbol distinto, nadie tocó la rama: force-with-lease actualiza =="
+newstate '[1,2]'; runpub "$SEEN"; code=$?
+ok "C exit 0 y la rama avanzó" "[ $code -eq 0 ] && [ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" != \"$SEEN\" ]"
+SEEN2=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
+echo "== D: alguien (TL/Hackdr) subió un arreglo a la rama después de ver SEEN: el push se rechaza (lease) =="
+git checkout -q -f main; git checkout -q -b fix; echo '[9]' > public/flash/catalog.json; git -c user.name=tl -c user.email=t@t commit -qam "arreglo de TL"; git push -q origin fix:chore/flash-sync --force
+FIX=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
+git checkout -q -f main
+newstate '[1,2,3]'; runpub "$SEEN2"; code=$?
+ok "D el push falla (exit distinto de 0)" "[ $code -ne 0 ]"
+ok "D el arreglo de TL sigue intacto en origin" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$FIX\" ]"
+echo "== E: la rama de sync nunca es main =="
+ok "E el paso rechaza SYNC_BRANCH=main" "! ( export SYNC_BRANCH=main; cd $W/w; git checkout -q -f main; bash -e $W/commit.sh )"
+cd /; rm -rf "$W"
+echo "RESULTADO publish: $pass PASS, $fail FAIL" | tee -a "$RES"
+[ "$fail" -eq 0 ]
