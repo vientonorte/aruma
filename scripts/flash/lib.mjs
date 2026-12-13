@@ -61,12 +61,114 @@ export function sizeFromPx(wPx, hPx, pxPerMm) {
   return { w_mm: round1(wPx / pxPerMm), h_mm: round1(hPx / pxPerMm) };
 }
 
-/** Rechaza SVG con contenido activo. Devuelve null si es seguro. */
+/** Entidades XML/HTML y escapes CSS → texto, para detectar esquemas ofuscados (jav&#x61;script:). */
+function decodeEntities(s) {
+  return s
+    .replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);?/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&colon;/gi, ":")
+    .replace(/&Tab;|&NewLine;/g, "")
+    .replace(/\\([0-9a-f]{1,6})\s?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+}
+
+const compact = (s) => decodeEntities(s).replace(/[\s\u0000-\u001f\u007f]+/g, "").toLowerCase();
+
+/** ¿El valor de un href/src es seguro? Solo fragmentos internos (#id) o imágenes raster en data:. */
+function safeRef(value) {
+  const v = compact(value);
+  if (v.startsWith("#")) return true;
+  if (/^data:image\/(png|jpe?g|gif|webp)[;,]/.test(v)) return true;
+  return false;
+}
+
+/**
+ * Sanea un SVG antes de escribirlo en public/flash/img/. Quita:
+ *  - <script>, <foreignObject>, <iframe>, <embed>, <object>, <handler>, <set>/<animate*> que cambien href o eventos,
+ *    <!DOCTYPE>/<!ENTITY> e instrucciones de procesamiento;
+ *  - atributos on* (onclick, onload…) y xml:base;
+ *  - href / xlink:href / src externos, data: distintos de imágenes raster o javascript:;
+ *  - url(…) externos o javascript: en atributos y en <style>; expresiones y @import en <style>.
+ * Devuelve { svg, removed: string[], problem: string|null }. problem ≠ null → el archivo se descarta.
+ */
+export function sanitizeSvg(input) {
+  let svg = String(input).replace(/^\uFEFF/, "");
+  const removed = [];
+  const drop = (what) => removed.push(what);
+
+  if (!/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(svg)) return { svg: "", removed, problem: "no es un SVG" };
+  if (/<\s*svg[\s>][\s\S]*<\s*svg[\s>]/i.test(svg.replace(/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*/i, "").slice(4))) {
+    // SVG anidados (marco 240×240 + dibujo) son válidos; no es un problema.
+  }
+
+  svg = svg.replace(/<\?xml[\s\S]*?\?>/gi, "");
+  svg = svg.replace(/<!--[\s\S]*?-->/g, "");
+  svg = svg.replace(/<\?[^>]*\?>/g, () => (drop("instrucción de procesamiento"), ""));
+  svg = svg.replace(/<!DOCTYPE[\s\S]*?(\[[\s\S]*?\]\s*)?>/gi, () => (drop("DOCTYPE"), ""));
+  svg = svg.replace(/<!ENTITY[\s\S]*?>/gi, () => (drop("ENTITY"), ""));
+
+  const kill = ["script", "foreignObject", "iframe", "embed", "object", "handler", "audio", "video"];
+  for (const tag of kill) {
+    const paired = new RegExp("<\\s*" + tag + "\\b[\\s\\S]*?<\\s*/\\s*" + tag + "\\s*>", "gi");
+    const lone = new RegExp("<\\s*/?\\s*" + tag + "\\b[^>]*>", "gi");
+    svg = svg.replace(paired, () => (drop("<" + tag + ">"), ""));
+    svg = svg.replace(lone, () => (drop("<" + tag + ">"), ""));
+  }
+  // Animaciones que reescriben enlaces o eventos.
+  svg = svg.replace(/<\s*(set|animate|animateTransform|animateMotion)\b([^>]*)\/?>(?:[\s\S]*?<\s*\/\s*\1\s*>)?/gi, (m, tag, attrs) => {
+    const a = compact(attrs);
+    if (/attributename=["']?(href|xlink:href|src|on[a-z]+|style)/.test(a) || /javascript:/.test(a)) { drop("<" + tag + ">"); return ""; }
+    return m;
+  });
+
+  // Atributos.
+  svg = svg.replace(/<([a-zA-Z][\w:.-]*)((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*(\/?)>/g, (m, tag, attrs, close) => {
+    const kept = attrs.replace(/\s+([^\s=>\/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (am, name, raw) => {
+      const n = name.toLowerCase();
+      const val = raw === undefined ? "" : raw.replace(/^["']|["']$/g, "");
+      if (/^on/i.test(n)) { drop(name); return ""; }
+      if (n === "xml:base") { drop(name); return ""; }
+      if (n === "href" || n === "xlink:href" || n === "src" || n.endsWith(":href")) {
+        if (!safeRef(val)) { drop(name + " externo"); return ""; }
+      }
+      if (/url\s*\(/i.test(decodeEntities(val))) {
+        let bad = false;
+        const cleaned = val.replace(/url\s*\(\s*(["']?)([^"')]*)\1\s*\)/gi, (u, q, ref) => {
+          if (compact(ref).startsWith("#")) return u;
+          bad = true; return "none";
+        });
+        if (/javascript:|expression\s*\(/i.test(compact(val))) bad = true;
+        if (bad) { drop("url() en " + name); return " " + name + '="' + cleaned.replace(/"/g, "") + '"'; }
+      }
+      if (/javascript:|vbscript:|expression\s*\(/i.test(compact(val)) && n !== "d") { drop(name + " con esquema activo"); return ""; }
+      return am;
+    });
+    if (kept === attrs) return m; // sin cambios: se conserva el formato original
+    return "<" + tag + kept + (close ? "/" : "") + ">";
+  });
+
+  // <style>: sin @import, expression() ni url() externos.
+  svg = svg.replace(/(<\s*style\b[^>]*>)([\s\S]*?)(<\s*\/\s*style\s*>)/gi, (m, open, css, closeTag) => {
+    let c = css;
+    c = c.replace(/@import[^;]*;?/gi, () => (drop("@import"), ""));
+    c = c.replace(/expression\s*\([^)]*\)/gi, () => (drop("expression()"), "none"));
+    c = c.replace(/url\s*\(\s*(["']?)([^"')]*)\1\s*\)/gi, (u, q, ref) => (compact(ref).startsWith("#") ? u : (drop("url() en style"), "none")));
+    if (/javascript:/i.test(compact(c))) { drop("javascript: en style"); c = c.replace(/javascript:/gi, ""); }
+    return open + c + closeTag;
+  });
+
+  // Verificación final: nada activo puede quedar.
+  const flat = compact(svg.replace(/\sd="[^"]*"/gi, ""));
+  if (/<script|<foreignobject|<iframe|<embed|<object|javascript:|vbscript:|<!entity/.test(flat)) return { svg: "", removed, problem: "contenido activo tras sanear" };
+  if (/\son[a-z]+=/.test(svg.toLowerCase())) return { svg: "", removed, problem: "atributo on* tras sanear" };
+  if (!/<svg[\s>]/i.test(svg)) return { svg: "", removed, problem: "SVG vacío tras sanear" };
+  return { svg, removed, problem: null };
+}
+
+/** Compatibilidad: null si el SVG es seguro tal cual; si no, el motivo. */
 export function svgProblem(svg) {
-  if (!/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(svg)) return "no es un SVG";
-  if (/<script|<foreignObject|<iframe|<embed|<object|<!ENTITY|javascript:|\son[a-z]+\s*=/i.test(svg)) return "contenido activo";
-  if (/(?:href|src)\s*=\s*["'](?!#|data:image\/)/i.test(svg)) return "referencia externa";
-  return null;
+  const r = sanitizeSvg(svg);
+  if (r.problem) return r.problem;
+  return r.removed.length ? "contenido no permitido: " + [...new Set(r.removed)].join(", ") : null;
 }
 
 /** Minificado simple y seguro (quita cabecera XML, comentarios y espacios entre etiquetas). */

@@ -18,9 +18,9 @@ export function FlashCatalogPage({ locale }: { locale: Locale }) {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <header>
         <Overline>{f.overline}</Overline>
-        <Heading as="h1" className="mt-2 text-2xl sm:text-4xl">
+        <h1 className="mt-2 text-[clamp(2rem,10vw,2.5rem)] font-bold leading-tight tracking-[-0.02em] sm:text-[3.5rem] lg:text-[4.5rem]">
           {f.heading}
-        </Heading>
+        </h1>
         <Text size="sm" muted className="mt-3 max-w-2xl">
           {f.intro}
         </Text>
@@ -37,7 +37,7 @@ export function FlashCatalogPage({ locale }: { locale: Locale }) {
             <ul className="m-0 mt-1 list-none p-0 text-sm text-gris-texto">
               {tiers.map((tier) => (
                 <li key={tier.max_mm}>
-                  {fill(f.tierRow, { size: tier.max_mm, price: formatAmount(tier.price, locale) })}
+                  {fill(f.tierRow, { size: tier.max_mm, price: formatAmount(tier.price) })}
                 </li>
               ))}
             </ul>

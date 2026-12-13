@@ -31,14 +31,14 @@ function grouped(n: number): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-/** Importe en pesos: ES «$15.000», PT «$15.000 CLP» (igual que el resto del sitio). */
-export function formatAmount(n: number, locale: Locale): string {
-  return "$" + grouped(n) + (locale === "pt" ? " " + flashConfig.price.currency : "");
+/** Importe en pesos con moneda: «$15.000 CLP» en ES y PT (QA PR #41). */
+export function formatAmount(n: number): string {
+  return "$" + grouped(n) + " " + flashConfig.price.currency;
 }
 
-/** «desde $15.000» / «a partir de $15.000 CLP». */
+/** «desde $15.000 CLP» / «a partir de $15.000 CLP». */
 export function basePriceLabel(locale: Locale): string {
-  return fill(flashConfig.price.display[locale], { amount: formatAmount(flashConfig.price.base, locale) });
+  return fill(flashConfig.price.display[locale], { amount: formatAmount(flashConfig.price.base) });
 }
 
 /** «32,7 × 50 mm» (coma decimal en es y pt). */

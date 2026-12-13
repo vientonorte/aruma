@@ -18,7 +18,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  altsFor, formatCatalog, isValidId, minifySvg, namesFromId, sizeFromPx, svgProblem, themeFromSectionName,
+  altsFor, formatCatalog, isValidId, minifySvg, namesFromId, sizeFromPx, sanitizeSvg, themeFromSectionName,
 } from "./lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -143,9 +143,11 @@ async function worker() {
       const url = urls.get(item.node);
       if (!url) throw new Error("sin URL de exportación");
       const svg = await download(url);
-      const problem = svgProblem(svg);
-      if (problem) throw new Error("SVG rechazado: " + problem);
-      const body = minifySvg(svg);
+      // Saneo antes de escribir: quita scripts, foreignObject, on*, href externos/javascript:, etc.
+      const clean = sanitizeSvg(svg);
+      if (clean.problem) throw new Error("SVG rechazado: " + clean.problem);
+      if (clean.removed.length) out("::warning::" + item.id + ": se quitó " + [...new Set(clean.removed)].join(", "));
+      const body = minifySvg(clean.svg);
       const prev = existsSync(file) ? await readFile(file, "utf8") : null;
       if (prev !== body) {
         if (!DRY) await writeFile(file, body);
