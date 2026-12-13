@@ -2,26 +2,19 @@
 
 Páginas: `/aruma/flash/` (ES) y `/aruma/pt/flash/` (PT). Datos en `public/flash/`.
 
+> **La sincronización automática desde Figma NO está en este PR.** La Action nocturna, su script y el saneador de SVG van en un PR aparte (`feat/flash-sync-action`). Mientras tanto el catálogo se mantiene a mano en estos archivos.
+
 | Archivo | Qué es |
 |---|---|
-| `public/flash/catalog.json` | Un diseño por línea: `id, theme, image, size{w_mm,h_mm}, name_es, name_pt, alt_es, alt_pt, node`. |
-| `public/flash/img/<id>.svg` | Un SVG por diseño (marco de 240×240 de Figma). |
-| `public/flash/config.json` | Precio base (`price.base`, CLP), tramos por tamaño (`price.tiers`, vacío), nombres de los temas, ids de Figma (página y secciones incluidas/excluidas). |
-| `scripts/flash/figma-sync.mjs` | Sincroniza desde Figma (REST API). Sin `FIGMA_TOKEN` avisa y sale en verde. |
-| `.github/workflows/figma-flash-sync.yml` | Corre todas las noches (06:00 UTC ≈ 03:00 Chile en verano) y a mano; hace commit solo si hay cambios. |
+| `public/flash/catalog.json` | Un diseño por línea: `id, theme, ref, image, size{w_mm,h_mm}, name_es, name_pt, alt_es, alt_pt, node`. |
+| `public/flash/img/<id>.svg` | Un SVG por diseño (marco de 240×240 de Figma). Solo se muestran con `<img>`. |
+| `public/flash/config.json` | Precio base (`price.base`, CLP), tramos por tamaño (`price.tiers`, vacío), nombres de los temas, códigos de tema (`theme_codes`) y los ids de Figma de origen. |
 
 ## Operación
 
-- **Secreto**: `FIGMA_TOKEN` (Settings → Secrets and variables → Actions). Solo lectura de archivos basta. Nunca va en el código ni en el chat.
 - **Precio**: editar `price.base` en `config.json`. Para tramos por tamaño: `"tiers": [{ "max_mm": 50, "price": 15000 }]` (lado mayor de referencia, en mm). Con `tiers` vacío no se muestran tramos.
-- **Alt y nombres**: se generan desde el id del diseño. Si se edita a mano un `alt_es`/`alt_pt`/`name_*` en `catalog.json`, la sincronización lo conserva (se respeta por id).
-- **Secciones**: solo las de `figma.section_ids`. «Personajes Ghibli — apartado» (`58:11`) está excluida y además se descartan ids `ghibli-*`.
-- **Seguridad**: antes de escribir en `public/flash/img/`, `sanitizeSvg` quita `<script>`, `<foreignObject>`, `<iframe>` / `<embed>` / `<object>`, atributos `on*`, `href`/`xlink:href` externos, `data:` que no sea imagen raster o `javascript:`, y `url()` externos. Pruebas: `npm run flash:test` (incluye un SVG malicioso de ejemplo en `scripts/flash/fixtures/malicious.svg`). El SVG se usa solo como `<img>`.
+- **Referencia corta** («Ref. BOT-001»): código de 3 letras del tema (`theme_codes`) + número dentro del tema. Está guardada en `catalog.json` (`ref`) y es estable: no se recalcula al reordenar. El id completo sigue en el correo de cotización y en los atributos `data-design-id` de cada tarjeta. No cambiar los códigos de tema ya publicados.
+- **Alt y nombres**: se generan desde el id del diseño (no desde una revisión visual). Se pueden editar a mano en `catalog.json` (`alt_es`, `alt_pt`, `name_es`, `name_pt`).
+- **Secciones de origen**: las del Figma `9qC19XZwmYCZz0SbGnlSlH`, página 58:2, secciones 58:3–58:10. «Personajes Ghibli — apartado» (58:11) está excluida.
 - **Tamaño de referencia**: 200 px de alto en Figma = 50 mm (`size.px_per_mm = 4`). Es referencia de catálogo, no medida de piel.
-- **Publicación**: la Action **nunca escribe en main**. Hace commit solo en la rama fija `chore/flash-sync` (`force-with-lease` únicamente sobre esa rama) y abre o actualiza un PR `chore/flash-sync` → `main`; si ya hay uno abierto, solo lo actualiza. El merge sigue el flujo normal (TL + Hackdr + CI).
-- **Validación inline**: antes de abrir el PR, el mismo job corre `npm ci`, `lint`, las pruebas del saneo, `build` y `seo:check` (producción y QA), igual que `ci.yml`. Si el sync toca cualquier ruta fuera de `public/flash/**`, el job falla.
-- **Permisos**: el job usa solo `contents: write` y `pull-requests: write`.
-- **Ajuste del repositorio (Rö)**: activar **«Allow GitHub Actions to create and approve pull requests»** en Settings → Actions → General → Workflow permissions. Sin eso, `GITHUB_TOKEN` no puede crear el PR.
-- **Secreto opcional `FLASH_SYNC_PUSH_TOKEN`**: token fine-grained limitado al repo aruma, con Contents y Pull requests en escritura. Se usa solo para empujar `chore/flash-sync` y crear/actualizar el PR, de modo que el PR dispare el CI normal (un PR creado con `GITHUB_TOKEN` no dispara workflows). Sin él, la validación inline cubre esa revisión.
-
-Prueba local: `FIGMA_TOKEN=… npm run flash:sync -- --dry-run`.
+- **Agregar o quitar un diseño a mano**: SVG en `public/flash/img/` (sin `<script>`, `<foreignObject>`, atributos `on*` ni enlaces externos), una línea en `catalog.json` con la siguiente referencia libre del tema, y el conteo sale solo de los datos.
