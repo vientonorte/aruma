@@ -18,9 +18,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "pt-BR": canonicalUrl("/pt/"),
     "x-default": canonicalUrl("/"),
   };
+  const flash = {
+    es: canonicalUrl("/flash/"),
+    "pt-BR": canonicalUrl("/pt/flash/"),
+    "x-default": canonicalUrl("/flash/"),
+  };
   return [
     { url: canonicalUrl("/"), alternates: { languages: home } },
     { url: canonicalUrl("/pt/"), alternates: { languages: home } },
+    { url: canonicalUrl("/flash/"), alternates: { languages: flash } },
+    { url: canonicalUrl("/pt/flash/"), alternates: { languages: flash } },
     { url: canonicalUrl("/privacidad/") },
     { url: canonicalUrl("/terminos/") },
   ];

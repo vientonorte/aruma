@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ButtonLink, Heading, Overline, Text } from "@/lib/design-system";
 import {
   getDictionary,
+  localePath,
   type CatalogItemId,
   type CatalogSeriesId,
   type Locale,
@@ -154,6 +155,16 @@ export function TatuajesCatalogoSection({ locale = "es" }: { locale?: Locale }) 
           <Text size="sm" muted className="mt-2 max-w-2xl">
             {series.id === "flash" ? flash.intro.replace("{amount}", flash.amount) : t.series[series.id].description}
           </Text>
+          {series.id === "flash" && (
+            <p className="mt-3">
+              <a
+                href={withBasePath(localePath(locale, "/flash/"))}
+                className="inline-flex min-h-11 items-center rounded px-1 font-medium text-botanical-strong underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {flash.catalogLink}
+              </a>
+            </p>
+          )}
 
           <ul
             aria-labelledby={series.anchor + "-heading"}
