@@ -187,3 +187,37 @@ export function minifySvg(svg) {
 export function formatCatalog(items) {
   return "[\n" + items.map((i) => "  " + JSON.stringify(i)).join(",\n") + "\n]\n";
 }
+
+/**
+ * Referencias cortas «BOT-001»: código de 3 letras del tema + número dentro del tema.
+ * Estables: una referencia ya asignada (catálogo anterior) se conserva aunque cambie el orden en Figma;
+ * los diseños nuevos reciben el siguiente número libre del tema, en el orden en que aparecen.
+ * Los números de diseños que salen del catálogo no se reutilizan mientras sigan en el catálogo anterior.
+ */
+export function assignRefs(items, previous, codes) {
+  const refRe = /^[A-Z]{3}-\d{3,}$/;
+  const used = new Map(); // theme -> Set(números ya usados, incluidos los del catálogo anterior)
+  const mark = (theme, ref) => {
+    const n = Number(ref.split("-")[1]);
+    if (!used.has(theme)) used.set(theme, new Set());
+    used.get(theme).add(n);
+  };
+  for (const p of previous) if (p.ref && refRe.test(p.ref)) mark(p.theme, p.ref);
+  const prevById = new Map(previous.map((p) => [p.id, p]));
+  const out = new Map();
+  for (const it of items) {
+    const prev = prevById.get(it.id);
+    if (prev?.ref && refRe.test(prev.ref) && prev.theme === it.theme) out.set(it.id, prev.ref);
+  }
+  for (const it of items) {
+    if (out.has(it.id)) continue;
+    const code = codes[it.theme] ?? it.theme.replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase().padEnd(3, "X");
+    if (!used.has(it.theme)) used.set(it.theme, new Set());
+    const set = used.get(it.theme);
+    let n = 1;
+    while (set.has(n)) n++;
+    set.add(n);
+    out.set(it.id, code + "-" + String(n).padStart(3, "0"));
+  }
+  return out;
+}

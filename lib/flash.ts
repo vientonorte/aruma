@@ -11,6 +11,8 @@ export interface FlashItem {
   name_pt: string;
   alt_es: string;
   alt_pt: string;
+  /** Referencia corta estable, p. ej. «BOT-001». */
+  ref: string;
 }
 
 interface FlashConfig {

@@ -75,7 +75,7 @@ export function FlashCatalog({ locale, email }: { locale: Locale; email: string 
           const title = locale === "pt" ? item.name_pt : item.name_es;
           const size = formatSize(item.size);
           return (
-            <li key={item.id} data-theme={item.theme}>
+            <li key={item.id} data-theme={item.theme} data-design-id={item.id} data-ref={item.ref}>
               <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface text-gris-texto">
                 <figure className="m-0 bg-white">
                   <img
@@ -90,7 +90,10 @@ export function FlashCatalog({ locale, email }: { locale: Locale; email: string 
                 </figure>
                 <div className="flex flex-1 flex-col p-3 sm:p-4">
                   <p className="text-sm font-semibold leading-snug">{title}</p>
-                  <p className="mt-0.5 break-all text-xs">{item.id}</p>
+                  {/* Referencia corta; el id completo va en data-design-id y en el correo de cotización. */}
+                  <p className="mt-0.5 whitespace-nowrap text-[0.6875rem] tracking-wide text-muted">
+                    {f.refLabel} <span className="font-medium">{item.ref}</span>
+                  </p>
                   {size && <p className="mt-1 text-xs">{fill(f.refSize, { size })}</p>}
                   <p className="mt-1 text-sm font-medium">
                     <span className="sr-only">{t.flash.priceSr}</span>

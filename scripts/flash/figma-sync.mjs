@@ -18,7 +18,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  altsFor, formatCatalog, isValidId, minifySvg, namesFromId, sizeFromPx, sanitizeSvg, themeFromSectionName,
+  altsFor, formatCatalog, isValidId, minifySvg, namesFromId, sizeFromPx, sanitizeSvg, assignRefs, themeFromSectionName,
 } from "./lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -182,8 +182,14 @@ const catalog = items.filter((i) => !i.skip).map((i) => {
     alt_es: prev?.alt_es ?? alts.alt_es,
     alt_pt: prev?.alt_pt ?? alts.alt_pt,
     node: i.node,
+    ref: "",
   };
 });
+// Referencias cortas estables («BOT-001»): se conservan por id desde el catálogo anterior.
+{
+  const refs = assignRefs(catalog, oldCatalog, config.theme_codes ?? {});
+  for (const c of catalog) c.ref = refs.get(c.id);
+}
 
 // 6) Huérfanos: diseños que ya no están en Figma.
 const keep = new Set(catalog.map((c) => c.id + ".svg"));

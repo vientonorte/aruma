@@ -67,5 +67,16 @@
       "es": "Matemáticos 1–200",
       "pt": "Matemáticos 1–200"
     }
-  }
+  },
+  "theme_codes": {
+    "botanica": "BOT",
+    "cafe": "CAF",
+    "tech-retro": "TEC",
+    "matematica-geometria": "GEO",
+    "animales": "ANI",
+    "simbolos-mistico": "SIM",
+    "flash-tradicional": "FLA",
+    "matematicos-1-200": "MAT"
+  },
+  "theme_codes_note": "Código de 3 letras por tema para la referencia corta de la tarjeta («Ref. BOT-001»). No cambiar: las referencias ya publicadas deben seguir estables."
 }

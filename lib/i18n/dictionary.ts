@@ -205,6 +205,7 @@ export interface Dictionary {
     quote: string;
     quoteSr: string; // «{title}»
     refSize: string; // «{size}»
+    refLabel: string;
     refNote: string;
     reserveHeading: string;
     reserveLink: string;
@@ -600,6 +601,7 @@ const es: Dictionary = {
     quote: 'Cotizar',
     quoteSr: ' {title} (abre tu correo)',
     refSize: 'Tamaño de referencia: {size}',
+    refLabel: 'Ref.',
     refNote: 'El tamaño de referencia es el del diseño en el catálogo; el tamaño final se ajusta contigo.',
     reserveHeading: '¿Prefieres reservar directo?',
     reserveLink: 'Ir a reservar una sesión',
@@ -998,6 +1000,7 @@ const pt: Dictionary = {
     quote: 'Orçar',
     quoteSr: ' {title} (abre seu e-mail)',
     refSize: 'Tamanho de referência: {size}',
+    refLabel: 'Ref.',
     refNote: 'O tamanho de referência é o do desenho no catálogo; o tamanho final é ajustado com você.',
     reserveHeading: 'Prefere reservar direto?',
     reserveLink: 'Ir para reservar uma sessão',
