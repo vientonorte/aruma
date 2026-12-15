@@ -6,7 +6,6 @@ import {
   Overline,
   GoogleBookingPanel,
   GoogleMapsSection,
-  GoogleFeaturesStrip,
 } from "@/lib/design-system";
 import { ArtesSection } from "@/components/artes-section";
 import { TatuajesCatalogoSection } from "@/components/tatuajes-catalogo-section";
@@ -36,9 +35,6 @@ export function HomePage({ locale }: { locale: Locale }) {
       />
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10 sm:gap-20 sm:px-6 sm:py-14 lg:px-8">
-        {/* Franja técnica: QA I11 (PR #35) — no se muestra en /pt/; ES queda igual. */}
-        {locale === 'es' && <GoogleFeaturesStrip />}
-
         <ArtesSection locale={locale} />
 
         <TatuajesCatalogoSection locale={locale} />
