@@ -5,7 +5,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
-OUT="$1"; [ -z "$OUT" ] && OUT=/workspace/aruma-flash-sync-e2e
+OUT="${1:-}"; [ -z "$OUT" ] && OUT=/workspace/aruma-flash-sync-e2e
 WORK="$(mktemp -d)"
 mkdir -p "$OUT/logs" "$OUT/diffs"
 rm -f "$OUT"/logs/* "$OUT"/diffs/*

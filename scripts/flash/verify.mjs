@@ -59,6 +59,8 @@ else {
       if (config.theme_codes && c.ref.slice(0, 3) !== config.theme_codes[c.theme]) err("el código de la ref no corresponde al tema en " + c.id);
     }
     if (c.image !== "flash/img/" + c.id + ".svg") err("image inesperada en " + c.id + ": " + c.image);
+    if (!/^\d+:\d+$/.test(c.node ?? "")) err("node no válido en " + c.id + ": " + String(c.node));
+    if (!c.size || !Number.isFinite(c.size.w_mm) || !Number.isFinite(c.size.h_mm) || c.size.w_mm <= 0 || c.size.h_mm <= 0 || c.size.w_mm > 1000 || c.size.h_mm > 1000) err("size no válido en " + c.id);
     if (!svgIds.has(c.id)) err("falta el SVG de " + c.id);
   }
   for (const id of svgIds) if (!ids.has(id)) err("SVG huérfano (no está en el catálogo): " + id);

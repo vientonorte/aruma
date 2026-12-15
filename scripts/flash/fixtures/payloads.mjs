@@ -56,6 +56,20 @@ export const malicious = {
   "'<' dentro de un valor": wrap('<g id="a<b"/>'),
   "carácter de control": wrap('<g id="a\u0001b"/>'),
   "SVG gigante": wrap('<path d="' + "M0 0h1".repeat(100000) + '"/>'),
+   "bomba de <use> (10^8 nodos, ~1,6 KB)": (() => {
+    let s = '<rect id="l0" width="1" height="1"/>';
+    for (let i = 1; i <= 8; i++) s += '<g id="l' + i + '">' + ('<use href="#l' + (i - 1) + '"/>').repeat(10) + "</g>";
+    return wrap(s + '<use href="#l8"/>');
+  })(),
+  "bomba de <use> con xlink:href": (() => {
+    let s = '<rect id="l0" width="1" height="1"/>';
+    for (let i = 1; i <= 8; i++) s += '<g id="l' + i + '">' + ('<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#l' + (i - 1) + '"/>').repeat(10) + "</g>";
+    return wrap(s + '<use href="#l8"/>');
+  })(),
+  "use en ciclo (hacia su ancestro)": wrap('<g id="a"><use href="#a"/></g>'),
+  "use en ciclo (a través de otro use)": wrap('<g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g>'),
+  "use hacia un id que no existe": wrap('<use href="#no-existe"/>'),
+  "id repetido": wrap('<g id="a"/><g id="a"/>'),
   "vacío": "",
   "no es XML": "esto no es un svg",
 };

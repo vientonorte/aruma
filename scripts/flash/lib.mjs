@@ -207,6 +207,45 @@ export function parseSvgXml(input) {
   return root;
 }
 
+const MAX_EXPANDED_NODES = 20000;
+
+/**
+ * Cuenta los nodos tras expandir cada <use> (memoizado, sin recursión exponencial). Rechaza ids repetidos,
+ * <use> sin destino, ciclos y expansiones enormes (bomba de <use>: 10 usos anidados 8 veces = 10^8 nodos).
+ */
+export function checkUseExpansion(root) {
+  const byId = new Map();
+  const collect = (n) => {
+    const id = n.attrs.get("id");
+    if (id !== undefined) {
+      if (byId.has(id)) reject("id repetido: " + id);
+      byId.set(id, n);
+    }
+    n.children.forEach(collect);
+  };
+  collect(root);
+  const memo = new Map();
+  const visiting = new Set();
+  const size = (n) => {
+    if (memo.has(n)) return memo.get(n);
+    if (visiting.has(n)) reject("ciclo en <use>");
+    visiting.add(n);
+    let total = 1;
+    for (const c of n.children) total += size(c);
+    if (n.name === "use") {
+      const href = n.attrs.get("href") ?? n.attrs.get("xlink:href");
+      const target = href ? byId.get(href.slice(1)) : undefined;
+      if (!target) reject("<use> sin destino: " + href);
+      total += size(target);
+    }
+    if (total > MAX_EXPANDED_NODES) reject("expansión de <use> demasiado grande");
+    visiting.delete(n);
+    memo.set(n, total);
+    return total;
+  };
+  size(root);
+}
+
 /**
  * Sanea (valida) un SVG antes de escribirlo en public/flash/img/. Todo lo que no esté en la allowlist
  * se RECHAZA. Devuelve { svg, removed: [], problem }; problem ≠ null → el archivo se descarta.
@@ -214,9 +253,10 @@ export function parseSvgXml(input) {
  */
 export function sanitizeSvg(input) {
   try {
-    parseSvgXml(input);
+    checkUseExpansion(parseSvgXml(input));
   } catch (e) {
     if (e instanceof SvgRejected) return { svg: "", removed: [], problem: e.message };
+    if (e instanceof RangeError) return { svg: "", removed: [], problem: "anidación de <use> demasiado profunda" };
     throw e;
   }
   const svg = minifySvg(String(input).replace(/^\uFEFF/, ""));

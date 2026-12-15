@@ -4,7 +4,7 @@
 #   bash scripts/flash/e2e/publish-sim.sh [carpeta-de-salida]
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../../.." && pwd)"
-OUT="$1"; [ -z "$OUT" ] && OUT=/workspace/aruma-flash-sync-e2e
+OUT="${1:-}"; [ -z "$OUT" ] && OUT=/workspace/aruma-flash-sync-e2e
 mkdir -p "$OUT/logs"; LOG="$OUT/logs/publish-sim.log"; : > "$LOG"; RES="$OUT/results-publish.txt"; : > "$RES"
 W="$(mktemp -d)"; pass=0; fail=0
 python3 - "$REPO/.github/workflows/figma-flash-sync.yml" "$W" <<'PY'
@@ -49,13 +49,24 @@ echo "== C: árbol distinto, nadie tocó la rama: force-with-lease actualiza =="
 newstate '[1,2]'; runpub "$SEEN"; code=$?
 ok "C exit 0 y la rama avanzó" "[ $code -eq 0 ] && [ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" != \"$SEEN\" ]"
 SEEN2=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
-echo "== D: alguien (TL/Hackdr) subió un arreglo a la rama después de ver SEEN: el push se rechaza (lease) =="
-git checkout -q -f main; git checkout -q -b fix; echo '[9]' > public/flash/catalog.json; git -c user.name=tl -c user.email=t@t commit -qam "arreglo de TL"; git push -q origin fix:chore/flash-sync --force
+echo "== D1: alguien (TL/Hackdr) subió un arreglo ANTES de la corrida: se aborta y el arreglo NO se pisa =="
+git fetch -q origin chore/flash-sync; git checkout -q -f -B fix FETCH_HEAD; echo '[9]' > public/flash/catalog.json; git -c user.name=tl -c user.email=t@t commit -qam "arreglo de TL"; git push -q origin fix:chore/flash-sync
 FIX=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
 git checkout -q -f main
-newstate '[1,2,3]'; runpub "$SEEN2"; code=$?
-ok "D el push falla (exit distinto de 0)" "[ $code -ne 0 ]"
-ok "D el arreglo de TL sigue intacto en origin" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$FIX\" ]"
+newstate '[1,2,3]'; runpub "$FIX" > "$W/d1.log" 2>&1; code=$?; cat "$W/d1.log" >> "$LOG"
+ok "D1 el job falla (exit distinto de 0)" "[ $code -ne 0 ]"
+ok "D1 el mensaje dice que la punta no es del bot" "grep -q 'no es un commit del bot' $W/d1.log"
+ok "D1 el arreglo de TL sigue intacto en origin (el commit humano NO se sobrescribe)" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$FIX\" ]"
+ok "D1 no se creó ni editó ningún PR" "! grep -q '^gh pr' $GH_LOG"
+echo "== D2: la rama avanzó con otro commit del bot después de ver SEEN: el lease rechaza el push =="
+git fetch -q origin chore/flash-sync; git checkout -q -f -B botx FETCH_HEAD; echo '[7]' > public/flash/catalog.json
+git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "chore(flash): sincroniza catálogo desde Figma"
+git push -q origin botx:chore/flash-sync
+NEW=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
+git checkout -q -f main
+newstate '[1,2,3,4]'; runpub "$FIX"; code=$?
+ok "D2 el push falla por el lease (exit distinto de 0)" "[ $code -ne 0 ]"
+ok "D2 la rama de origin sigue donde estaba" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$NEW\" ]"
 echo "== E: la rama de sync nunca es main =="
 ok "E el paso rechaza SYNC_BRANCH=main" "! ( export SYNC_BRANCH=main; cd $W/w; git checkout -q -f main; bash -e $W/commit.sh )"
 cd /; rm -rf "$W"

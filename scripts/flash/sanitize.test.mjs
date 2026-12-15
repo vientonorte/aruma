@@ -53,6 +53,27 @@ test("tiempo lineal: 200 KB de '<a ' repetido se rechaza al instante (sin regex 
   assert.ok(performance.now() - t < 500, "tardó " + (performance.now() - t) + " ms");
 });
 
+
+test("bomba de <use>: se rechaza al instante, no se expande", () => {
+  const t = performance.now();
+  const r = sanitizeSvg(malicious["bomba de <use> (10^8 nodos, ~1,6 KB)"]);
+  assert.match(r.problem, /demasiado grande/);
+  assert.ok(Buffer.byteLength(malicious["bomba de <use> (10^8 nodos, ~1,6 KB)"]) < 2500);
+  assert.ok(performance.now() - t < 500, "tardó " + (performance.now() - t) + " ms");
+});
+
+test("cadena larga de <use> (profunda): se rechaza o se acepta sin lanzar excepción", () => {
+  let s = '<rect id="l0" width="1" height="1"/>';
+  for (let i = 1; i <= 9000; i++) s += '<use id="l' + i + '" href="#l' + (i - 1) + '"/>';
+  const r = sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg">' + s + "</svg>");
+  assert.ok(r.problem === null || typeof r.problem === "string");
+});
+
+test("use con destino válido y cadena corta se acepta", () => {
+  const r = sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg"><rect id="a" width="1" height="1"/><use id="b" href="#a"/><use href="#b"/></svg>');
+  assert.equal(r.problem, null);
+});
+
 test("assignRefs: conserva, no reutiliza (marca de agua) y no rellena huecos", () => {
   const codes = { botanica: "BOT", cafe: "CAF" };
   const prev = [
