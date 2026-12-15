@@ -52,7 +52,7 @@ SEEN2=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
 echo "== D1: alguien (TL/Hackdr) subió un arreglo ANTES de la corrida: se aborta y el arreglo NO se pisa =="
 git fetch -q origin chore/flash-sync; git checkout -q -f -B fix FETCH_HEAD; echo '[9]' > public/flash/catalog.json; git -c user.name=tl -c user.email=t@t commit -qam "arreglo de TL"; git push -q origin fix:chore/flash-sync
 FIX=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
-git checkout -q -f main
+git checkout -q -f main; : > "$GH_LOG"
 newstate '[1,2,3]'; runpub "$FIX" > "$W/d1.log" 2>&1; code=$?; cat "$W/d1.log" >> "$LOG"
 ok "D1 el job falla (exit distinto de 0)" "[ $code -ne 0 ]"
 ok "D1 el mensaje dice que la punta no es del bot" "grep -q 'no es un commit del bot' $W/d1.log"
