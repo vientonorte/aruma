@@ -4,7 +4,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Calendar, Mail, Shield, Clock, AlertTriangle } from 'lucide-react';
 import { ButtonLink } from '../atoms/button';
@@ -19,6 +19,11 @@ import {
 } from '@/lib/brand-storage';
 import type { SessionType } from '@/lib/brand.config';
 import { withBasePath } from '@/lib/site-path';
+import {
+  FLASH_QUOTE_EVENT,
+  readFlashQuoteFromLocation,
+  type FlashQuote,
+} from '@/lib/flash-quote';
 
 const GOOGLE_BENEFITS = [
   {
@@ -96,6 +101,26 @@ function SessionCard({
 export function GoogleBookingPanel() {
   const config = useBrandConfig();
   const [selectedId, setSelectedId] = useState(config.sessionTypes[0]?.id ?? '');
+  const [quote, setQuote] = useState<FlashQuote | null>(null);
+
+  useEffect(() => {
+    const applyFromUrl = () => {
+      const next = readFlashQuoteFromLocation();
+      if (next) setQuote(next);
+    };
+    const onQuote = (event: Event) => {
+      const detail = (event as CustomEvent<FlashQuote>).detail;
+      if (detail?.design && detail.size && detail.priceLabel) setQuote(detail);
+    };
+    window.addEventListener(FLASH_QUOTE_EVENT, onQuote);
+    window.addEventListener("popstate", applyFromUrl);
+    const timer = window.setTimeout(applyFromUrl, 0);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(FLASH_QUOTE_EVENT, onQuote);
+      window.removeEventListener("popstate", applyFromUrl);
+    };
+  }, []);
   const selectedSession =
     config.sessionTypes.find((s) => s.id === selectedId) ?? config.sessionTypes[0];
   const bookingUrl = resolveBookingUrlFromConfig(config, selectedSession);
@@ -114,6 +139,16 @@ export function GoogleBookingPanel() {
           gestionan allí con confirmación y recordatorios automáticos.
         </Text>
       </div>
+
+      {quote && (
+        <div className="mt-6 rounded-xl border border-[#3D9461]/50 bg-[#3D9461]/10 p-4 text-left" aria-live="polite">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#3D9461]">Diseño elegido</p>
+          <p className="mt-1 text-base font-semibold text-[#F5F5F7]">
+            {quote.design}
+            <span className="font-normal text-[#C7C7CC]"> · {quote.size} · {quote.priceLabel}</span>
+          </p>
+        </div>
+      )}
 
       {!bookingReady && (
         <div className="mt-6">
@@ -203,7 +238,15 @@ export function GoogleBookingPanel() {
           <ButtonLink
             variant="botanical"
             size="lg"
-            href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Reserva ĀRŪḾA — ${selectedSession?.name ?? 'Sesión'}`)}`}
+            href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+              quote
+                ? `Cotización ĀRŪḾA — ${quote.design}, ${quote.size}`
+                : `Reserva ĀRŪḾA — ${selectedSession?.name ?? 'Sesión'}`,
+            )}&body=${encodeURIComponent(
+              quote
+                ? `Hola, quiero cotizar ${quote.design}, tamaño ${quote.size} (${quote.priceLabel}).`
+                : '',
+            )}`}
             className="w-full sm:w-auto"
           >
             Escribir para reservar

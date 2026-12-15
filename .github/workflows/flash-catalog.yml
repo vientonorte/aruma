@@ -1,0 +1,42 @@
+name: Catálogo flash
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 03:00 en Chile (UTC−3). En el sitio en vivo no publica solo.
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    # La noche y el botón manual solo escriben en main si FLASH_CATALOG_PUBLISH está en true.
+    if: github.ref != 'refs/heads/main' || vars.FLASH_CATALOG_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Leer los trazos
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+        run: |
+          if [ -z "$FIGMA_TOKEN" ]; then
+            echo "Falta el secreto FIGMA_TOKEN en GitHub."
+            exit 1
+          fi
+          python3 scripts/sync_figma_flash.py
+
+      - name: Guardar el catálogo en la rama
+        run: |
+          git add content/flash-catalog.json
+          if [ -d public/flash ]; then git add public/flash; fi
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualiza el catálogo flash desde los trazos."
+          git push

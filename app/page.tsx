@@ -9,6 +9,7 @@ import {
   GoogleMapsSection,
   GoogleFeaturesStrip,
 } from "@/lib/design-system";
+import { FlashCatalog } from "@/components/flash-catalog";
 
 const PROCESS_STEPS = [
   {
@@ -116,7 +117,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="reserva" aria-labelledby="reserva-heading">
+      <FlashCatalog />
+
+      <section id="reserva" aria-labelledby="reserva-heading" className="scroll-mt-28">
         <div className="mb-8 text-center">
           <Overline>Da el primer paso</Overline>
           <Heading as="h2" id="reserva-heading" className="mt-2 text-2xl sm:text-3xl">

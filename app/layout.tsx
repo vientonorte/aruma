@@ -70,6 +70,7 @@ export default function RootLayout({
         <Header
           navigation={[
             { label: "Servicios", href: "#servicios" },
+            { label: "Catálogo", href: "#catalogo" },
             { label: "Proceso", href: "#proceso" },
             { label: "Reservar", href: "#reserva" },
             { label: "Ubicación", href: "#ubicacion" },
