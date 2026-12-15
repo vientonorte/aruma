@@ -87,6 +87,38 @@ export const malicious = {
   })(),
   "mask en ciclo (a → b → a)": wrap('<mask id="a"><rect width="1" height="1" mask="url(#b)"/></mask><mask id="b"><rect width="1" height="1" mask="url(#a)"/></mask><rect width="1" height="1" mask="url(#a)"/>'),
   "use con href y xlink:href distintos": wrap('<rect id="a" width="1" height="1"/><g id="b"><rect width="1" height="1"/><rect width="1" height="1"/></g><use xmlns:xlink="http://www.w3.org/1999/xlink" href="#a" xlink:href="#b"/>'),
+  "bomba de mask 6×6 con url(&quot;#mN&quot;)": (() => {
+    let s = '<mask id="m0"><rect width="10" height="10" fill="white"/></mask>';
+    for (let i = 1; i <= 6; i++) s += '<mask id="m' + i + '">' + ('<rect width="10" height="10" fill="white" mask="' + 'url(&quot;#m' + (i - 1) + '&quot;)' + '"/>').repeat(6) + "</mask>";
+    return wrap(s + '<rect width="10" height="10" fill="green" mask="' + 'url(&quot;#m6&quot;)' + '"/>');
+  })(),
+  "bomba de mask 6×6 con url(&#34;#mN&#34;)": (() => {
+    let s = '<mask id="m0"><rect width="10" height="10" fill="white"/></mask>';
+    for (let i = 1; i <= 6; i++) s += '<mask id="m' + i + '">' + ('<rect width="10" height="10" fill="white" mask="' + 'url(&#34;#m' + (i - 1) + '&#34;)' + '"/>').repeat(6) + "</mask>";
+    return wrap(s + '<rect width="10" height="10" fill="green" mask="' + 'url(&#34;#m6&#34;)' + '"/>');
+  })(),
+  "bomba de mask 6×6 con url(&#x22;#mN&#x22;)": (() => {
+    let s = '<mask id="m0"><rect width="10" height="10" fill="white"/></mask>';
+    for (let i = 1; i <= 6; i++) s += '<mask id="m' + i + '">' + ('<rect width="10" height="10" fill="white" mask="' + 'url(&#x22;#m' + (i - 1) + '&#x22;)' + '"/>').repeat(6) + "</mask>";
+    return wrap(s + '<rect width="10" height="10" fill="green" mask="' + 'url(&#x22;#m6&#x22;)' + '"/>');
+  })(),
+  "bomba de mask 6×6 con url('#mN') comilla simple": (() => {
+    let s = '<mask id="m0"><rect width="10" height="10" fill="white"/></mask>';
+    for (let i = 1; i <= 6; i++) s += '<mask id="m' + i + '">' + ('<rect width="10" height="10" fill="white" mask="' + "url('#m' + (i - 1) + '')" + '"/>').repeat(6) + "</mask>";
+    return wrap(s + '<rect width="10" height="10" fill="green" mask="' + "url('#m6')" + '"/>');
+  })(),
+  "bomba de mask 6×6 con url(\"#mN\") comilla doble literal": (() => {
+    let s = '<mask id="m0"><rect width="10" height="10" fill="white"/></mask>';
+    for (let i = 1; i <= 6; i++) s += '<mask id="m' + i + '">' + ('<rect width="10" height="10" fill="white" mask="' + 'url("#m' + (i - 1) + '")' + '"/>').repeat(6) + "</mask>";
+    return wrap(s + '<rect width="10" height="10" fill="green" mask="' + 'url("#m6")' + '"/>');
+  })(),
+  "url(&quot;#id&quot;) en mask": wrap('<mask id="a"><rect width="1" height="1"/></mask><rect width="1" height="1" mask="url(&quot;#a&quot;)"/>'),
+  "url('#id') en fill": wrap('<defs><linearGradient id="g"><stop offset="0"/></linearGradient></defs><path d="M0 0h1" fill="url(&apos;#g&apos;)"/>'),
+  "url( #id) con espacio": wrap('<mask id="a"><rect width="1" height="1"/></mask><rect width="1" height="1" mask="url( #a)"/>'),
+  "url(#id ) con espacio final": wrap('<mask id="a"><rect width="1" height="1"/></mask><rect width="1" height="1" mask="url(#a )"/>'),
+  "URL(#id) en mayúsculas": wrap('<mask id="a"><rect width="1" height="1"/></mask><rect width="1" height="1" mask="URL(#a)"/>'),
+  "Url(#id) mixto": wrap('<mask id="a"><rect width="1" height="1"/></mask><rect width="1" height="1" mask="Url(#a)"/>'),
+  "gradiente con href y xlink:href distintos": wrap('<defs><linearGradient id="g1"/><linearGradient id="g2"/><linearGradient id="g3" xmlns:xlink="http://www.w3.org/1999/xlink" href="#g1" xlink:href="#g2"/></defs><path d="M0 0h1" fill="url(#g3)"/>'),
   "vacío": "",
   "no es XML": "esto no es un svg",
 };

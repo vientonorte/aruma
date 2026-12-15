@@ -194,7 +194,29 @@ jobs:
           # SHA de la punta que dejó el último push del bot, guardado en el cuerpo del PR de sync (marcador flash-sync-bot-sha).
           # Si la punta actual no es ese SHA, alguien la cambió (amend, rebase o autor falsificado): no se sobrescribe.
           export GH_TOKEN="$PUSH_TOKEN"
-          bot_sha=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base main --state all --json number,body --jq 'sort_by(.number) | last | if . == null then empty else (.body // "") end' | sed -n 's/.*flash-sync-bot-sha:\([0-9a-f]\{40\}\).*/\1/p' | head -n1)
+          # Fail-closed: si la rama existe, el PR de sync debe existir y su cuerpo debe tener EXACTAMENTE un marcador
+          # válido (<!-- flash-sync-bot-sha:<40 hex minúsculas> -->). Sin marcador, truncado, en mayúsculas, duplicado,
+          # sin PR o si gh falla, no se empuja. (El marcador lo puede editar quien tenga escritura: protege de descuidos.)
+          export GH_TOKEN="$PUSH_TOKEN"
+          bot_sha=""
+          if [ -n "$SEEN_SHA" ]; then
+            if ! pr_bodies=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base main --state all --limit 100 --json number,body --jq 'sort_by(.number) | last | if . == null then empty else (.body // "") end'); then
+              echo "::error title=Catálogo flash::No se pudo leer el PR de sync (gh pr list falló): no se sobrescribe ${SYNC_BRANCH}."
+              exit 1
+            fi
+            n_prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base main --state all --limit 100 --json number --jq 'length') || n_prs=""
+            if [ "$n_prs" = "0" ] || [ -z "$n_prs" ]; then
+              echo "::error title=Catálogo flash::${SYNC_BRANCH} existe pero no hay PR de sync: no se sobrescribe. Revisa la rama a mano."
+              exit 1
+            fi
+            n_any=$(printf '%s' "$pr_bodies" | grep -o 'flash-sync-bot-sha' | wc -l | tr -d ' ')
+            n_ok=$(printf '%s\n' "$pr_bodies" | grep -oE '<!-- flash-sync-bot-sha:[0-9a-f]{40} -->' | wc -l | tr -d ' ')
+            if [ "$n_any" != "1" ] || [ "$n_ok" != "1" ]; then
+              echo "::error title=Catálogo flash::El PR de sync no tiene exactamente un marcador flash-sync-bot-sha válido (encontrados: ${n_any}, válidos: ${n_ok}): no se sobrescribe ${SYNC_BRANCH}. Revisa la rama a mano."
+              exit 1
+            fi
+            bot_sha=$(printf '%s\n' "$pr_bodies" | grep -oE '<!-- flash-sync-bot-sha:[0-9a-f]{40} -->' | sed -E 's/.*sha:([0-9a-f]{40}).*/\1/')
+          fi
           # Si la rama ya existe, su punta debe ser el commit del bot: si alguien (TL, Hackdr, una persona) subió un arreglo, NO se pisa.
           skip=false
           if [ -n "$SEEN_SHA" ]; then
@@ -205,7 +227,7 @@ jobs:
               echo "::error title=Catálogo flash::La punta de ${SYNC_BRANCH} no es un commit del bot (${tip}): no se sobrescribe. Mergea o cherry-pickea ese arreglo y borra la rama; el siguiente sync la recrea."
               exit 1
             fi
-            if [ -n "$bot_sha" ] && [ "$(git rev-parse FETCH_HEAD)" != "$bot_sha" ]; then
+            if [ "$(git rev-parse FETCH_HEAD)" != "$bot_sha" ]; then
               echo "::error title=Catálogo flash::La punta de ${SYNC_BRANCH} no es el commit que dejó el último push del bot (esperado ${bot_sha}): no se sobrescribe. Revisa la rama a mano."
               exit 1
             fi

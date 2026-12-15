@@ -108,7 +108,8 @@ function checkValue(el, name, raw) {
   const v = raw.replace(PREDEFINED, "");
   if (v.includes("&")) reject("entidad no permitida en " + name);
   if (/[\\\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v)) reject("barra invertida o carácter de control en " + name);
-  if (/url\s*\(/i.test(v.replace(/url\(#[A-Za-z][\w.-]*\)/g, ""))) reject("url() distinto de url(#id) en " + name);
+  // Se valida sobre el valor CRUDO (sin quitar entidades): solo se acepta la forma exacta url(#id), sin comillas, entidades, espacios ni mayúsculas.
+  if (/url\s*\(/i.test(raw.replace(/url\(#[A-Za-z][\w.-]*\)/g, ""))) reject("url() distinto de url(#id) en " + name);
   if (/(?:javascript|vbscript|data|file|https?)\s*:/i.test(v) || /expression\s*\(|@import/i.test(v)) reject("esquema o expresión activa en " + name);
   if (name === "href" || name === "xlink:href") {
     if (!HREF_ELEMENTS.has(el)) reject(name + " no permitido en <" + el + ">");
@@ -215,7 +216,7 @@ export function parseSvgXml(input) {
  */
 const MAX_EXPANDED_NODES = 20000;
 const URL_REF_ATTRS = ["mask", "clip-path", "fill", "stroke", "filter", "marker", "marker-start", "marker-mid", "marker-end"];
-const URL_REF_RE = /url\(\s*#([A-Za-z][\w.-]*)\s*\)/g;
+const URL_REF_RE = /url\(#([A-Za-z][\w.-]*)\)/g;
 
 export function checkUseExpansion(root) {
   const byId = new Map();
@@ -241,11 +242,13 @@ export function checkUseExpansion(root) {
     visiting.add(n);
     let total = 1;
     for (const c of n.children) total += size(c);
-    if (n.name === "use") {
+    {
       const h1 = n.attrs.get("href");
       const h2 = n.attrs.get("xlink:href");
-      if (h1 && h2 && h1 !== h2) reject("<use> con href y xlink:href distintos");
-      const href = h1 ?? h2;
+      if (h1 !== undefined && h2 !== undefined && h1 !== h2) reject("<" + n.name + "> con href y xlink:href distintos");
+    }
+    if (n.name === "use") {
+      const href = n.attrs.get("href") ?? n.attrs.get("xlink:href");
       if (!href) reject("<use> sin destino");
       total = addTarget(total, href.slice(1), "<use>");
     }
