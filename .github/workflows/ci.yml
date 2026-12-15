@@ -23,6 +23,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --ignore-scripts
+      - name: Catálogo flash — pruebas del saneador
+        run: npm run flash:test
+      - name: Catálogo flash — verificación de public/flash
+        run: npm run flash:verify
       - name: Lint
         run: npm run lint
       - name: Build
