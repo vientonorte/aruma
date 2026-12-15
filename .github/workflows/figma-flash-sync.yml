@@ -191,13 +191,22 @@ jobs:
           SEEN_SHA: ${{ needs.validate.outputs.seen_sha }}
         run: |
           set -euo pipefail
+          # SHA de la punta que dejó el último push del bot, guardado en el cuerpo del PR de sync (marcador flash-sync-bot-sha).
+          # Si la punta actual no es ese SHA, alguien la cambió (amend, rebase o autor falsificado): no se sobrescribe.
+          export GH_TOKEN="$PUSH_TOKEN"
+          bot_sha=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base main --state all --json number,body --jq 'sort_by(.number) | last | if . == null then empty else (.body // "") end' | sed -n 's/.*flash-sync-bot-sha:\([0-9a-f]\{40\}\).*/\1/p' | head -n1)
           # Si la rama ya existe, su punta debe ser el commit del bot: si alguien (TL, Hackdr, una persona) subió un arreglo, NO se pisa.
           skip=false
           if [ -n "$SEEN_SHA" ]; then
             git fetch -q --depth=1 origin "refs/heads/${SYNC_BRANCH}"
-            tip=$(git log -1 --format='%ae|%s' FETCH_HEAD)
-            if [ "$tip" != "41898282+github-actions[bot]@users.noreply.github.com|chore(flash): sincroniza catálogo desde Figma" ]; then
+            # Autor Y committer deben ser el bot: un git commit --amend humano conserva autor y asunto, pero cambia el committer.
+            tip=$(git log -1 --format='%ae|%ce|%s' FETCH_HEAD)
+            if [ "$tip" != "41898282+github-actions[bot]@users.noreply.github.com|41898282+github-actions[bot]@users.noreply.github.com|chore(flash): sincroniza catálogo desde Figma" ]; then
               echo "::error title=Catálogo flash::La punta de ${SYNC_BRANCH} no es un commit del bot (${tip}): no se sobrescribe. Mergea o cherry-pickea ese arreglo y borra la rama; el siguiente sync la recrea."
+              exit 1
+            fi
+            if [ -n "$bot_sha" ] && [ "$(git rev-parse FETCH_HEAD)" != "$bot_sha" ]; then
+              echo "::error title=Catálogo flash::La punta de ${SYNC_BRANCH} no es el commit que dejó el último push del bot (esperado ${bot_sha}): no se sobrescribe. Revisa la rama a mano."
               exit 1
             fi
             # ¿La rama ya tiene exactamente este árbol? Entonces no se empuja (sin commits repetidos).
@@ -230,7 +239,8 @@ jobs:
             "- Revisión de TL y Hackdr antes del merge. Si TL o Hackdr suben un arreglo (un commit que no es del bot) a esta rama, el siguiente sync NO lo pisa: falla antes de empujar y hay que mergear o cherry-pickear ese arreglo y borrar la rama." \
             "" \
             "Tarjeta: https://trello.com/c/rzfBDGtA")
-          export GH_TOKEN="$PUSH_TOKEN"
+          if [ "$skip" = "true" ]; then pushed=$(git rev-parse FETCH_HEAD); else pushed=$(git rev-parse HEAD); fi
+          body="$body"$'\n'"<!-- flash-sync-bot-sha:${pushed} -->"
           num=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
           if [ -n "$num" ]; then
             gh pr edit "$num" --repo "$GITHUB_REPOSITORY" --body "$body"

@@ -74,6 +74,27 @@ test("use con destino válido y cadena corta se acepta", () => {
   assert.equal(r.problem, null);
 });
 
+test("bomba de mask 6×6 y lineal: se rechazan al instante", () => {
+  for (const k of ["bomba de mask 6×6 (2,4 KB)", "bomba de clipPath 6×6", "bomba lineal de mask (~466 KB)"]) {
+    const t = performance.now();
+    const r = sanitizeSvg(malicious[k]);
+    assert.ok(r.problem, k);
+    assert.ok(performance.now() - t < 1000, k + " tardó " + (performance.now() - t) + " ms");
+  }
+  assert.ok(Buffer.byteLength(malicious["bomba de mask 6×6 (2,4 KB)"]) < 3000);
+  const lin = Buffer.byteLength(malicious["bomba lineal de mask (~466 KB)"]);
+  assert.ok(lin > 400000 && lin < 512 * 1024, "lineal: " + lin);
+});
+
+test("mask y clip-path moderados se aceptan; fill/stroke con url(#id) válido se aceptan", () => {
+  assert.equal(sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg"><mask id="m"><rect width="4" height="4" fill="white"/></mask><rect width="4" height="4" mask="url(#m)"/><clipPath id="c"><rect width="2" height="2"/></clipPath><rect width="2" height="2" clip-path="url(#c)"/></svg>').problem, null);
+  assert.equal(sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#000"/></linearGradient></defs><path d="M0 0h1" fill="url(#g)" stroke="url(#g)"/></svg>').problem, null);
+});
+
+test("use con href y xlink:href iguales se acepta", () => {
+  assert.equal(sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg"><rect id="a" width="1" height="1"/><use xmlns:xlink="http://www.w3.org/1999/xlink" href="#a" xlink:href="#a"/></svg>').problem, null);
+});
+
 test("assignRefs: conserva, no reutiliza (marca de agua) y no rellena huecos", () => {
   const codes = { botanica: "BOT", cafe: "CAF" };
   const prev = [

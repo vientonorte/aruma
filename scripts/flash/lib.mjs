@@ -207,12 +207,16 @@ export function parseSvgXml(input) {
   return root;
 }
 
-const MAX_EXPANDED_NODES = 20000;
-
 /**
- * Cuenta los nodos tras expandir cada <use> (memoizado, sin recursión exponencial). Rechaza ids repetidos,
- * <use> sin destino, ciclos y expansiones enormes (bomba de <use>: 10 usos anidados 8 veces = 10^8 nodos).
+ * Cuenta los nodos tras expandir cada <use> y cada referencia url(#id) (mask, clip-path, fill, stroke y,
+ * si aparecieran, filter/marker*): memoizado, sin recursión exponencial. Rechaza ids repetidos, <use> sin
+ * destino, <use> con href y xlink:href distintos, ciclos y expansiones enormes (bomba de <use>, de mask o
+ * de clip-path anidados).
  */
+const MAX_EXPANDED_NODES = 20000;
+const URL_REF_ATTRS = ["mask", "clip-path", "fill", "stroke", "filter", "marker", "marker-start", "marker-mid", "marker-end"];
+const URL_REF_RE = /url\(\s*#([A-Za-z][\w.-]*)\s*\)/g;
+
 export function checkUseExpansion(root) {
   const byId = new Map();
   const collect = (n) => {
@@ -226,19 +230,31 @@ export function checkUseExpansion(root) {
   collect(root);
   const memo = new Map();
   const visiting = new Set();
+  const addTarget = (total, id, what) => {
+    const target = byId.get(id);
+    if (!target) reject(what + " sin destino: #" + id);
+    return total + size(target);
+  };
   const size = (n) => {
     if (memo.has(n)) return memo.get(n);
-    if (visiting.has(n)) reject("ciclo en <use>");
+    if (visiting.has(n)) reject("ciclo en <use> o en una referencia url(#id)");
     visiting.add(n);
     let total = 1;
     for (const c of n.children) total += size(c);
     if (n.name === "use") {
-      const href = n.attrs.get("href") ?? n.attrs.get("xlink:href");
-      const target = href ? byId.get(href.slice(1)) : undefined;
-      if (!target) reject("<use> sin destino: " + href);
-      total += size(target);
+      const h1 = n.attrs.get("href");
+      const h2 = n.attrs.get("xlink:href");
+      if (h1 && h2 && h1 !== h2) reject("<use> con href y xlink:href distintos");
+      const href = h1 ?? h2;
+      if (!href) reject("<use> sin destino");
+      total = addTarget(total, href.slice(1), "<use>");
     }
-    if (total > MAX_EXPANDED_NODES) reject("expansión de <use> demasiado grande");
+    for (const a of URL_REF_ATTRS) {
+      const v = n.attrs.get(a);
+      if (!v) continue;
+      for (const m of v.matchAll(URL_REF_RE)) total = addTarget(total, m[1], a);
+    }
+    if (total > MAX_EXPANDED_NODES) reject("expansión de <use>/mask/clip-path demasiado grande");
     visiting.delete(n);
     memo.set(n, total);
     return total;

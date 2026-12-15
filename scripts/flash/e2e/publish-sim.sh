@@ -19,12 +19,19 @@ ok() { if eval "$2" >> "$LOG" 2>&1; then echo "PASS  $1" | tee -a "$RES"; pass=$
 mkdir -p "$W/bin"; cat > "$W/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 echo "gh $*" >> "$GH_LOG"
-if [ "$1 $2" = "pr list" ]; then [ -f "$GH_STATE" ] && echo 7; exit 0; fi
-if [ "$1 $2" = "pr create" ]; then touch "$GH_STATE"; echo "https://example.invalid/pull/7"; fi
+if [ "$1 $2" = "pr list" ]; then
+  if [ -f "$GH_STATE" ]; then
+    case "$*" in *body*) cat "$GH_BODY" ;; *) echo 7 ;; esac
+  fi
+  exit 0
+fi
+save_body() { prev=""; for a in "$@"; do [ "$prev" = "--body" ] && printf '%s' "$a" > "$GH_BODY"; prev="$a"; done; }
+if [ "$1 $2" = "pr create" ]; then touch "$GH_STATE"; save_body "$@"; echo "https://example.invalid/pull/7"; fi
+if [ "$1 $2" = "pr edit" ]; then save_body "$@"; fi
 exit 0
 EOF
 chmod +x "$W/bin/gh"
-export PATH="$W/bin:$PATH" GH_LOG="$W/gh.log" GH_STATE="$W/gh.state" GITHUB_REPOSITORY=vientonorte/aruma SYNC_BRANCH=chore/flash-sync GITHUB_ENV="$W/env" RUNNER_TEMP="$W"
+export PATH="$W/bin:$PATH" GH_LOG="$W/gh.log" GH_STATE="$W/gh.state" GH_BODY="$W/gh.body" GITHUB_REPOSITORY=vientonorte/aruma SYNC_BRANCH=chore/flash-sync GITHUB_ENV="$W/env" RUNNER_TEMP="$W"
 git init -q --bare "$W/origin.git"
 mkdir "$W/w" && cd "$W/w" && git init -q -b main && mkdir -p public/flash/img && echo '[]' > public/flash/catalog.json && echo '<svg/>' > public/flash/img/a-01.svg
 git add -A && git -c user.name=t -c user.email=t@t commit -qm base && git remote add origin "$W/origin.git" && git push -q origin main
@@ -49,6 +56,27 @@ echo "== C: árbol distinto, nadie tocó la rama: force-with-lease actualiza =="
 newstate '[1,2]'; runpub "$SEEN"; code=$?
 ok "C exit 0 y la rama avanzó" "[ $code -eq 0 ] && [ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" != \"$SEEN\" ]"
 SEEN2=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
+echo "== D3: un humano hace amend del commit del bot (conserva autor y asunto, cambia committer y SHA): NO se pisa =="
+git fetch -q origin chore/flash-sync; git checkout -q -f -B amd FETCH_HEAD; echo '[5]' > public/flash/catalog.json
+git -c user.name=tl -c user.email=t@t commit -q --amend -a --no-edit
+AMD=$(git rev-parse HEAD); git push -q origin amd:refs/heads/sim-amd && git --git-dir="$W/origin.git" update-ref refs/heads/chore/flash-sync "$AMD"
+git checkout -q -f main; : > "$GH_LOG"
+newstate '[1,2,3,4,5]'; runpub "$AMD" > "$W/d3.log" 2>&1; code=$?; cat "$W/d3.log" >> "$LOG"
+ok "D3 el amend cambió el committer pero no el autor" "[ \"\$(git --git-dir=$W/origin.git log -1 --format='%ae|%ce' $AMD)\" = \"41898282+github-actions[bot]@users.noreply.github.com|t@t\" ]"
+ok "D3 el job falla (exit distinto de 0)" "[ $code -ne 0 ]"
+ok "D3 el amend humano sigue intacto en origin" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$AMD\" ]"
+ok "D3 no se creó ni editó ningún PR" "! grep -q '^gh pr \(create\|edit\)' $GH_LOG"
+git --git-dir="$W/origin.git" update-ref refs/heads/chore/flash-sync "$SEEN2"
+echo "== D4: commit con autor, committer y asunto del bot falsificados (SHA distinto del último push del bot): NO se pisa =="
+git fetch -q origin chore/flash-sync; git checkout -q -f -B fk FETCH_HEAD; echo '[6]' > public/flash/catalog.json
+GIT_COMMITTER_NAME="github-actions[bot]" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "chore(flash): sincroniza catálogo desde Figma"
+FK=$(git rev-parse HEAD); git push -q origin fk:refs/heads/sim-fk && git --git-dir="$W/origin.git" update-ref refs/heads/chore/flash-sync "$FK"
+git checkout -q -f main; : > "$GH_LOG"
+newstate '[1,2,3,4,5,6]'; runpub "$FK" > "$W/d4.log" 2>&1; code=$?; cat "$W/d4.log" >> "$LOG"
+ok "D4 el job falla (exit distinto de 0)" "[ $code -ne 0 ]"
+ok "D4 el mensaje dice que no es el commit del último push del bot" "grep -q 'último push del bot' $W/d4.log"
+ok "D4 el commit falsificado sigue intacto en origin" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$FK\" ]"
+git --git-dir="$W/origin.git" update-ref refs/heads/chore/flash-sync "$SEEN2"
 echo "== D1: alguien (TL/Hackdr) subió un arreglo ANTES de la corrida: se aborta y el arreglo NO se pisa =="
 git fetch -q origin chore/flash-sync; git checkout -q -f -B fix FETCH_HEAD; echo '[9]' > public/flash/catalog.json; git -c user.name=tl -c user.email=t@t commit -qam "arreglo de TL"; git push -q origin fix:chore/flash-sync
 FIX=$(git --git-dir="$W/origin.git" rev-parse refs/heads/chore/flash-sync)
@@ -57,7 +85,7 @@ newstate '[1,2,3]'; runpub "$FIX" > "$W/d1.log" 2>&1; code=$?; cat "$W/d1.log" >
 ok "D1 el job falla (exit distinto de 0)" "[ $code -ne 0 ]"
 ok "D1 el mensaje dice que la punta no es del bot" "grep -q 'no es un commit del bot' $W/d1.log"
 ok "D1 el arreglo de TL sigue intacto en origin (el commit humano NO se sobrescribe)" "[ \"\$(git --git-dir=$W/origin.git rev-parse refs/heads/chore/flash-sync)\" = \"$FIX\" ]"
-ok "D1 no se creó ni editó ningún PR" "! grep -q '^gh pr' $GH_LOG"
+ok "D1 no se creó ni editó ningún PR" "! grep -q '^gh pr \(create\|edit\)' $GH_LOG"
 echo "== D2: la rama avanzó con otro commit del bot después de ver SEEN: el lease rechaza el push =="
 git fetch -q origin chore/flash-sync; git checkout -q -f -B botx FETCH_HEAD; echo '[7]' > public/flash/catalog.json
 git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "chore(flash): sincroniza catálogo desde Figma"

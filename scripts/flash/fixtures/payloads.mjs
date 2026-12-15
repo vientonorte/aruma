@@ -70,6 +70,23 @@ export const malicious = {
   "use en ciclo (a través de otro use)": wrap('<g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g>'),
   "use hacia un id que no existe": wrap('<use href="#no-existe"/>'),
   "id repetido": wrap('<g id="a"/><g id="a"/>'),
+  "bomba de mask 6×6 (2,4 KB)": (() => {
+    let s = '<mask id="m0"><rect width="10" height="10" fill="white"/></mask>';
+    for (let i = 1; i <= 6; i++) s += '<mask id="m' + i + '">' + ('<rect width="10" height="10" fill="white" mask="url(#m' + (i - 1) + ')"/>').repeat(6) + "</mask>";
+    return wrap(s + '<rect width="10" height="10" fill="green" mask="url(#m6)"/>');
+  })(),
+  "bomba de clipPath 6×6": (() => {
+    let s = '<clipPath id="m0"><rect width="10" height="10"/></clipPath>';
+    for (let i = 1; i <= 6; i++) s += '<clipPath id="m' + i + '">' + ('<rect width="10" height="10" clip-path="url(#m' + (i - 1) + ')"/>').repeat(6) + "</clipPath>";
+    return wrap(s + '<rect width="10" height="10" clip-path="url(#m6)"/>');
+  })(),
+  "bomba lineal de mask (~466 KB)": (() => {
+    const inner = '<rect width="10" height="10" fill="white"/>'.repeat(3000);
+    const users = '<rect width="10" height="10" fill="green" mask="url(#big)"/>'.repeat(6000);
+    return wrap('<mask id="big">' + inner + "</mask>" + users);
+  })(),
+  "mask en ciclo (a → b → a)": wrap('<mask id="a"><rect width="1" height="1" mask="url(#b)"/></mask><mask id="b"><rect width="1" height="1" mask="url(#a)"/></mask><rect width="1" height="1" mask="url(#a)"/>'),
+  "use con href y xlink:href distintos": wrap('<rect id="a" width="1" height="1"/><g id="b"><rect width="1" height="1"/><rect width="1" height="1"/></g><use xmlns:xlink="http://www.w3.org/1999/xlink" href="#a" xlink:href="#b"/>'),
   "vacío": "",
   "no es XML": "esto no es un svg",
 };
