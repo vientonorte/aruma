@@ -19,12 +19,12 @@ export interface BadgeProps {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: 'bg-[#2F2F31] text-[#F5F5F7]',
-  success: 'bg-[#DCEFE1] text-[#245D3C]',
-  warning: 'bg-[#FEF3C7] text-[#D97706]',
-  error: 'bg-[#FEE2E2] text-[#B91C1C]',
-  info: 'bg-[#DBEAFE] text-[#1E40AF]',
-  botanical: 'bg-gradient-to-r from-[#3D9461] to-[#2D764B] text-white',
+  default: 'bg-foreground/10 text-foreground',
+  success: 'bg-botanical-tint text-botanical-strong',
+  warning: 'bg-warning/15 text-foreground',
+  error: 'bg-danger/10 text-danger',
+  info: 'bg-info/10 text-info',
+  botanical: 'bg-botanical text-white',
 };
 
 const sizeStyles: Record<BadgeSize, string> = {

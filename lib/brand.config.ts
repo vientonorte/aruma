@@ -12,6 +12,7 @@ import {
   formatBusinessHours,
   type BusinessHoursRule,
 } from './business-hours';
+import { figmaColors } from './design-system/tokens/colors';
 
 export type BrandColorKey = 'negro' | 'blanco' | 'gris' | 'acento';
 
@@ -128,10 +129,10 @@ export const brandConfig: BrandConfig = {
   timezone: DEFAULT_TIMEZONE,
   businessHours: formatBusinessHours(DEFAULT_BUSINESS_HOURS_RULES, DEFAULT_TIMEZONE),
   colors: {
-    negro: { label: 'Negro Principal', value: '#000000' },
-    blanco: { label: 'Blanco', value: '#FFFFFF' },
-    gris: { label: 'Gris Texto', value: '#333333' },
-    acento: { label: 'Acento', value: '#F5F0E8' },
+    negro: { label: 'Negro Principal', value: figmaColors.negro },
+    blanco: { label: 'Blanco', value: figmaColors.blanco },
+    gris: { label: 'Gris Texto', value: figmaColors.grisTexto },
+    acento: { label: 'Acento', value: figmaColors.acento },
   },
   nav: ['INICIO', 'GALERÍA', 'SOBRE NOSOTROS', 'CONTACTO'],
   buttons: { primary: 'CONTACTAR', secondary: 'VER PROYECTOS.' },

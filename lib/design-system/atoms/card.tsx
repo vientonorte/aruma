@@ -17,10 +17,10 @@ export interface CardProps extends HTMLMotionProps<'div'> {
 }
 
 const variantStyles: Record<CardVariant, string> = {
-  default: 'bg-[#1C1C1E] border border-[#2F2F31]',
-  elevated: 'bg-[#1C1C1E] shadow-lg',
-  outlined: 'bg-transparent border-2 border-[#2F2F31]',
-  botanical: 'bg-[#1C1C1E] border border-[#3D9461]/30 shadow-[0_0_20px_rgba(61,148,97,0.1)]',
+  default: 'bg-surface border border-line',
+  elevated: 'bg-surface shadow-lg',
+  outlined: 'bg-transparent border-2 border-line',
+  botanical: 'bg-surface border border-botanical/30 shadow-md',
 };
 
 export function Card({ variant = 'default', children, className = '', ...props }: CardProps) {

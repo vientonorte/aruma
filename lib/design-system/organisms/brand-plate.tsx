@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { ArumaWordmark } from '../atoms/wordmark';
+import { figmaColors } from '../tokens/colors';
 
 export interface BrandPlateProps {
   subtitle: string;
@@ -15,7 +16,7 @@ export interface BrandPlateProps {
   className?: string;
 }
 
-export function BrandPlate({ subtitle, caption, gray = '#333333', className = '' }: BrandPlateProps) {
+export function BrandPlate({ subtitle, caption, gray = figmaColors.grisTexto, className = '' }: BrandPlateProps) {
   return (
     <figure className={className}>
       <div className="flex flex-col items-center gap-2 rounded-2xl bg-black px-8 py-7">

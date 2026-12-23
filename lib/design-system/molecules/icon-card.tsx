@@ -21,8 +21,8 @@ export interface IconCardProps {
 export function IconCard({ icon, title, description, variant = 'default', className = '' }: IconCardProps) {
   return (
     <Card variant={variant} className={className}>
-      {icon && <div className="mb-3 text-[#3D9461]" aria-hidden="true">{icon}</div>}
-      <Heading as="h3" className="text-lg font-medium text-[#F5F5F7]">
+      {icon && <div className="mb-3 text-botanical" aria-hidden="true">{icon}</div>}
+      <Heading as="h3" className="text-lg font-medium text-foreground">
         {title}
       </Heading>
       <Text size="sm" muted className="mt-2">

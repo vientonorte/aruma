@@ -52,11 +52,11 @@ export function FormField({
     <div className="grid gap-2">
       <Label htmlFor={id}>
         {label}
-        {required && <span className="ml-1 text-[#EF4444]" aria-label="requerido">*</span>}
+        {required && <span className="ml-1 text-danger" aria-label="requerido">*</span>}
       </Label>
 
       {hint && !hasError && (
-        <p id={hintId} className="text-sm text-[#86868B]">
+        <p id={hintId} className="text-sm text-muted">
           {hint}
         </p>
       )}
@@ -80,7 +80,7 @@ export function FormField({
       )}
 
       {hasError && (
-        <p id={errorId} role="alert" className="text-sm text-[#EF4444]">
+        <p id={errorId} role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

@@ -20,24 +20,24 @@ export interface StatusMessageProps {
 
 const typeStyles: Record<StatusType, { bg: string; text: string; border: string }> = {
   success: {
-    bg: 'bg-[#DCEFE1]/10',
-    text: 'text-[#3D9461]',
-    border: 'border-[#3D9461]/30',
+    bg: 'bg-botanical/10',
+    text: 'text-botanical',
+    border: 'border-botanical/30',
   },
   error: {
-    bg: 'bg-[#FEE2E2]/10',
-    text: 'text-[#EF4444]',
-    border: 'border-[#EF4444]/30',
+    bg: 'bg-danger/10',
+    text: 'text-danger',
+    border: 'border-danger/30',
   },
   warning: {
-    bg: 'bg-[#FEF3C7]/10',
-    text: 'text-[#F59E0B]',
-    border: 'border-[#F59E0B]/30',
+    bg: 'bg-warning/10',
+    text: 'text-warning',
+    border: 'border-warning/60',
   },
   info: {
-    bg: 'bg-[#DBEAFE]/10',
-    text: 'text-[#3B82F6]',
-    border: 'border-[#3B82F6]/30',
+    bg: 'bg-info/10',
+    text: 'text-info',
+    border: 'border-info/30',
   },
 };
 
@@ -66,7 +66,7 @@ export function StatusMessage({ type, title, message, onDismiss }: StatusMessage
 
       <div className="flex-1">
         {title && <p className={`font-semibold ${styles.text}`}>{title}</p>}
-        <p className={`text-sm ${title ? 'mt-1' : ''} text-[#F5F5F7]`}>{message}</p>
+        <p className={`text-sm ${title ? 'mt-1' : ''} text-foreground`}>{message}</p>
       </div>
 
       {onDismiss && (

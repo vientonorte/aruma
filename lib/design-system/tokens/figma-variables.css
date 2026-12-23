@@ -1,0 +1,75 @@
+/*
+ * ARUMA - Variables de Figma → CSS / Tailwind v4 @theme
+ *
+ * Fuente: Figma 9qC19XZwmYCZz0SbGnlSlH (ARUMA - TATUAJES)
+ *   · «ARUMA / Marca»     (modo Base): color/negro, color/blanco, color/gris-texto, color/acento
+ *   · «ARUMA / Espaciado» (modo Base): space/8 … space/96
+ * Espejo de lib/design-system/tokens/{colors,spacing}.ts — `npm run tokens:check` los compara.
+ * Todo lo marcado «NO DATO (Figma)» no existe en Figma.
+ */
+
+/* Variables de marca de Figma: generan utilidades bg-negro, text-gris-texto, bg-acento… */
+@theme static {
+  --color-negro: #000000;
+  --color-blanco: #ffffff;
+  --color-gris-texto: #333333;
+  --color-acento: #f5f0e8;
+
+  /* NO DATO (Figma): verde botánico. Solo 600/700 (AA). Nunca #3D9461. */
+  --color-botanical: #2d764b;
+  --color-botanical-strong: #245d3c;
+  --color-botanical-tint: #dcefe1;
+
+  /* NO DATO (Figma): estados. Valores previos del repo con contraste AA sobre crema/blanco. */
+  --color-danger: #b91c1c;
+  --color-warning: #d97706;
+  --color-info: #1e40af;
+
+  --font-sans: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Figma · ARUMA / Espaciado (px). Sin namespace de Tailwind para no pisar p-8, gap-4, etc. */
+:root {
+  --figma-space-8: 8px;
+  --figma-space-16: 16px;
+  --figma-space-24: 24px;
+  --figma-space-32: 32px;
+  --figma-space-48: 48px;
+  --figma-space-64: 64px;
+  --figma-space-80: 80px;
+  --figma-space-96: 96px;
+
+  /* Roles semánticos — tema base CREMA (Figma) */
+  --background: var(--color-acento);
+  --foreground: var(--color-negro);
+  --muted: var(--color-gris-texto);
+  --surface: var(--color-blanco);
+  --inverse: var(--color-negro);
+  --inverse-foreground: var(--color-blanco);
+  --focus: var(--color-negro);
+  /* Bordes: negro con opacidad (derivado de color/negro, sin hex nuevos) */
+  --line: rgb(0 0 0 / 0.2);
+  --line-strong: rgb(0 0 0 / 0.5); /* ≥3:1 sobre blanco/crema (WCAG 1.4.11) */
+}
+
+/* Tema oscuro: NO incluido (ver PR): el verde 600 sobre negro da 3.8:1 y falla AA como texto. */
+
+/* Superficie invertida dentro del tema (p. ej. panel negro del hero): el foco cambia a contraste opuesto. */
+.surface-inverse {
+  background: var(--inverse);
+  color: var(--inverse-foreground);
+  --focus: var(--inverse-foreground);
+  --line: rgb(255 255 255 / 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-focus: var(--focus);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+}

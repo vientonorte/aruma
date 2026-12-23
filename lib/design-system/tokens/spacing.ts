@@ -1,8 +1,21 @@
 /**
  * ARUMA Design System - Spacing Tokens
- * 
- * Based on 8px grid system for consistency and rhythm
+ *
+ * Figma · ARUMA / Espaciado (space/8 … space/96) en `figmaSpace`.
+ * La escala `spacing` (rem) se conserva para compatibilidad con Tailwind.
  */
+
+/** Figma · ARUMA / Espaciado (px). */
+export const figmaSpace = {
+  8: 8,
+  16: 16,
+  24: 24,
+  32: 32,
+  48: 48,
+  64: 64,
+  80: 80,
+  96: 96,
+} as const;
 
 export const spacing = {
   0: '0',

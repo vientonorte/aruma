@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seo:check": "node scripts/check-seo.mjs"
+    "tokens:check": "node scripts/check-tokens.mjs",
+    "a11y:contrast": "node scripts/check-contrast.mjs",
+    "seo:check": "node scripts/check-seo.mjs",
+    "flash:sync": "node scripts/flash/figma-sync.mjs",
+    "flash:test": "node --test scripts/flash/sanitize.test.mjs",
+    "flash:verify": "node scripts/flash/verify.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.43.0",

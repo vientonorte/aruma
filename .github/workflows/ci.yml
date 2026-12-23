@@ -23,17 +23,23 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --ignore-scripts
+      - name: Catálogo flash — pruebas del saneador
+        run: npm run flash:test
+      - name: Catálogo flash — verificación de public/flash
+        run: npm run flash:verify
       - name: Lint
         run: npm run lint
       - name: Build
         run: npm run build
-      - name: Build de QA (el canonical y og:url deben apuntar a producción)
+      - name: SEO (canonical, hreflang, sitemap y vercel.json) — producción
+        run: npm run seo:check
+      - name: Build de QA (el canonical debe apuntar a producción)
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /aruma/qa
           NEXT_PUBLIC_SITE_URL: https://vientonorte.io/aruma/qa
           NEXT_PUBLIC_NOINDEX: "1"
-      - name: SEO — QA (noindex, canonical = og:url → producción)
+      - name: SEO — QA (noindex, canonical a producción, sitemap vacío)
         run: npm run seo:check
         env:
           SEO_MODE: qa

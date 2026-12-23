@@ -133,7 +133,7 @@ export function ServicesAgendaEditor({ config, onChange }: Props) {
           placeholder="https://calendar.app.google/…"
           className="rounded-lg border border-black/30 px-3 py-2 font-normal"
         />
-        <span className="text-xs font-normal text-[#333333]">
+        <span className="text-xs font-normal text-gris-texto">
           {isValidBookingUrl(config.bookingUrl)
             ? '✓ Enlace válido'
             : 'Fallback cuando una sesión no tiene URL propia'}
@@ -210,7 +210,7 @@ export function ServicesAgendaEditor({ config, onChange }: Props) {
         >
           + Agregar día
         </button>
-        <p className="text-xs text-[#333333]">
+        <p className="text-xs text-gris-texto">
           Horario publicado:{' '}
           <span className="font-medium">{config.businessHours}</span>
         </p>

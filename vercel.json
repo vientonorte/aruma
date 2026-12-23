@@ -1,0 +1,70 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://vientonorte.io/aruma/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
+        }
+      ],
+      "statusCode": 301
+    },
+    {
+      "source": "/aruma",
+      "destination": "https://vientonorte.io/aruma/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
+        }
+      ],
+      "statusCode": 301
+    },
+    {
+      "source": "/aruma/",
+      "destination": "https://vientonorte.io/aruma/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
+        }
+      ],
+      "statusCode": 301
+    },
+    {
+      "source": "/aruma/:path+/",
+      "destination": "https://vientonorte.io/aruma/:path+/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
+        }
+      ],
+      "statusCode": 301
+    },
+    {
+      "source": "/aruma/:path+",
+      "destination": "https://vientonorte.io/aruma/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(aruma-sand|aruma-khuromutups-projects|aruma-git-main-khuromutups-projects)\\.vercel\\.app$"
+        }
+      ],
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
+}

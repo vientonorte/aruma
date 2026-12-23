@@ -19,9 +19,8 @@ From the ARUMA logo, we extracted:
 - **Typography**: Bold, geometric letterforms with wide tracking (0.3em)
 - **Visual Elements**: Botanical/leaf patterns integrated into the design
 - **Color Palette**: 
-  - Primary: Black (#000000) and Off-white (#F5F5F7)
-  - Accent: Botanical green (#3D9461) from leaf patterns
-  - Neutrals: Dark grays for depth and hierarchy
+  - Figma «ARUMA / Marca»: negro #000000, blanco #FFFFFF, gris-texto #333333, acento crema #F5F0E8
+  - Botanical green: NO DATO en Figma; solo 600 #2D764B (AA)
 - **Tone**: Professional, artistic, safe, premium
 
 ## 📐 Atomic Design Structure
@@ -164,7 +163,7 @@ Inspired by the leaf patterns in the ARUMA logo:
 
 ```tsx
 // Single pattern
-<BotanicalPattern variant="leaf" size="lg" color="#3D9461" />
+<BotanicalPattern variant="leaf" size="lg" color="#2D764B" />
 
 // Background scatter
 <BotanicalBackground variant="scatter" density="medium" />
@@ -244,31 +243,39 @@ lib/design-system/
 
 ## 🎨 Color Palette
 
-### Brand Colors
+Fuente de verdad: Figma `9qC19XZwmYCZz0SbGnlSlH` (ARUMA - TATUAJES). Espejo en
+`tokens/colors.ts`, `tokens/spacing.ts` y `tokens/figma-variables.css` (el `@theme` de Tailwind).
+`npm run tokens:check` y `npm run a11y:contrast` verifican paridad y contraste AA.
+
+### Figma · ARUMA / Marca
 
 ```
-Black:       #000000
-White:       #FFFFFF
-Off-white:   #F5F5F7
-Botanical:   #3D9461
+color/negro:       #000000
+color/blanco:      #FFFFFF
+color/gris-texto:  #333333
+color/acento:      #F5F0E8  (crema)
 ```
 
-### Surface Colors
+### Roles del tema base (crema)
 
 ```
-Background:  #0A0A0A
-Elevated:    #1C1C1E
-Overlay:     #2C2C2E
+background → acento   foreground → negro   muted → gris-texto   surface → blanco
+inverse → negro (panel del hero)   focus → negro (blanco en .surface-inverse)
+line → negro 20 %   line-strong → negro 50 %
 ```
 
-### Text Colors
+### NO DATO (Figma)
 
 ```
-Primary:     #F5F5F7
-Secondary:   #86868B
-Tertiary:    #636366
-Disabled:    #48484A
+Verde botánico: solo 600 #2D764B (texto blanco AA) y 700 #245D3C. Nunca #3D9461.
+Estados (error/aviso/info): valores previos del repo, con contraste AA.
 ```
+
+Tema oscuro: no incluido (el verde 600 como texto sobre negro da 3.8:1). Decisión pendiente.
+
+### Figma · ARUMA / Espaciado
+
+`space/8 · 16 · 24 · 32 · 48 · 64 · 80 · 96` → `--figma-space-*` / `figmaSpace`.
 
 ## 📝 Typography Scale
 

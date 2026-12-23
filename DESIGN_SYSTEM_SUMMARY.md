@@ -22,7 +22,7 @@ Established core design principles:
 Extracted design elements from ARUMA logo:
 - **Typography**: Bold geometric letterforms with signature 0.3em letter-spacing
 - **Visual Identity**: Leaf/botanical patterns integrated into letterforms
-- **Color Palette**: Black (#000000), Off-white (#F5F5F7), Botanical green (#3D9461)
+- **Color Palette**: Figma «ARUMA / Marca»: negro #000000, blanco #FFFFFF, gris-texto #333333, acento crema #F5F0E8 (verde botánico: NO DATO en Figma, solo #2D764B)
 - **Tone**: Professional, artistic, secure, premium
 
 ### 4. Prototype

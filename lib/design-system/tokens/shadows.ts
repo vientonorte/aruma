@@ -26,9 +26,9 @@ export const shadows = {
 
   // Glow effects for botanical accent
   glow: {
-    botanical: '0 0 20px rgba(61, 148, 97, 0.3)',
-    botanicalStrong: '0 0 30px rgba(61, 148, 97, 0.5)',
-    white: '0 0 20px rgba(245, 245, 247, 0.2)',
+    botanical: '0 0 20px rgba(45, 118, 75, 0.3)',
+    botanicalStrong: '0 0 30px rgba(45, 118, 75, 0.5)',
+    white: '0 0 20px rgba(255, 255, 255, 0.2)',
   },
 } as const;
 

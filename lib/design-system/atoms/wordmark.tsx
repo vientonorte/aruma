@@ -134,12 +134,12 @@ export function ArumaWordmark({
       ))}
 
       {variant === 'leaves' && (
-        <g clipPath={`url(#${clipId})`} fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round">
+        <g clipPath={`url(#${clipId})`} fill="none" stroke="var(--color-blanco)" strokeWidth="3" strokeLinecap="round">
           {LEAF_VINES.map((d) => (
             <path key={d} d={d} />
           ))}
           {LEAVES.map((leaf) => (
-            <path key={leaf.d} d={leaf.d} fill="#FFFFFF" stroke="none" />
+            <path key={leaf.d} d={leaf.d} fill="var(--color-blanco)" stroke="none" />
           ))}
         </g>
       )}

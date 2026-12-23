@@ -4,9 +4,9 @@
  * Central export for all design tokens
  */
 
-export { colors, type ColorToken } from './colors';
-export { typography, type TypographyToken } from './typography';
-export { spacing, type SpacingToken } from './spacing';
+export { colors, figmaColors, botanical, status, themeCream, type ColorToken } from './colors';
+export { typography, figmaTextStyles, type TypographyToken } from './typography';
+export { spacing, figmaSpace, type SpacingToken } from './spacing';
 export { radius, type RadiusToken } from './radius';
 export { shadows, type ShadowToken } from './shadows';
 export { animation, type AnimationToken } from './animation';
