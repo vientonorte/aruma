@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CONSENT_KEY, readConsent, writeConsent, loadGa4, revokeGa4, trackEvent } from "@/lib/ga4";
+import { consentKey, readConsent, writeConsent, loadGa4, revokeGa4, syncPageFields, cleanAddressBar, trackEvent } from "@/lib/ga4";
 import { withBasePath } from "@/lib/site-path";
 
 const COPY = {
-  es: { title: "Medición de visitas", text: "Usamos Google Analytics para saber qué páginas y diseños se miran. Solo se activa si aceptas.", accept: "Aceptar", reject: "Rechazar", more: "Privacidad", prefs: "Preferencias de cookies" },
-  pt: { title: "Medição de visitas", text: "Usamos o Google Analytics para saber quais páginas e desenhos são vistos. Só é ativado se você aceitar.", accept: "Aceitar", reject: "Recusar", more: "Privacidade (em espanhol)", prefs: "Preferências de cookies" }
+  es: { title: "Medición de visitas", text: "Usamos Google Analytics para saber qué páginas y diseños se miran. Solo se activa si aceptas. Tu elección vale para Arüma y vientonorte.io.", accept: "Aceptar", reject: "Rechazar", more: "Privacidad", prefs: "Preferencias de cookies" },
+  pt: { title: "Medição de visitas", text: "Usamos o Google Analytics para saber quais páginas e desenhos são vistos. Só é ativado se você aceitar. Sua escolha vale para Arüma e vientonorte.io.", accept: "Aceitar", reject: "Recusar", more: "Privacidade (em espanhol)", prefs: "Preferências de cookies" }
 };
 
 export function AnalyticsConsent({ locale }: { locale: "es" | "pt" }) {
@@ -19,8 +19,12 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "pt" }) {
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
+    cleanAddressBar();
+  }, []); // debe ir antes de los efectos que cargan GA4
+
+  useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === CONSENT_KEY || e.key === null) {
+      if (e.key === consentKey() || e.key === null) {
         setConsent(readConsent());
       }
     };
@@ -38,12 +42,39 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "pt" }) {
   }, []);
 
   useEffect(() => {
+    const handlePageshow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        const current = readConsent();
+        setConsent(current);
+        if (current === "granted") {
+          trackEvent("page_view");
+        }
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageshow);
+
+    return () => {
+      window.removeEventListener("pageshow", handlePageshow);
+    };
+  }, []);
+
+  useEffect(() => {
     if (consent === "denied") revokeGa4();
     if (consent !== "granted") return;
+
+    // Cargar GA4 si no está cargado
     if (!loadGa4()) return;
-    if (lastPath.current !== pathname) {
+
+    // Solo enviar page_view manual la primera vez que hay consentimiento y es una nueva ruta
+    if (lastPath.current === null) {
       lastPath.current = pathname;
       trackEvent("page_view");
+    } else {
+      // Para cambios de ruta posteriores, solo actualizar campos sin enviar evento
+      // Las navegaciones internas las cuenta la medición automática de GA4.
+      syncPageFields();
+      lastPath.current = pathname;
     }
   }, [consent, pathname]);
 

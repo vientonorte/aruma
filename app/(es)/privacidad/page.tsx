@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Datos que tratamos",
-    body: "Este sitio es completamente estático y no recopila datos personales por sí mismo: no usa formularios propios. Los únicos datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión (nombre, correo electrónico y, opcionalmente, teléfono).",
+    body: "Este sitio no usa formularios propios. Al agendar una sesión recibimos los datos que tú entregas voluntariamente (nombre, correo electrónico y, opcionalmente, teléfono). Si aceptas la medición de visitas, Google Analytics usa cookies e identificadores en línea para registrar datos de navegación, como se explica a continuación.",
   },
   {
     title: "Medición de visitas",
@@ -27,7 +27,7 @@ const sections = [
   },
   {
     title: "Uso de la información",
-    body: "Usamos tus datos de contacto exclusivamente para coordinar, confirmar o reagendar tu sesión — tatuaje, shibari, fotografía o sesión dom. No compartimos tu información con terceros ni la usamos con fines publicitarios.",
+    body: "Usamos tus datos de contacto exclusivamente para coordinar, confirmar o reagendar tu sesión — tatuaje, shibari, fotografía o sesión dom. No usamos tus datos de contacto con fines publicitarios. Solo si aceptas la medición de visitas, los datos de navegación se envían a Google Analytics.",
   },
   {
     title: "Fotografías y consentimiento",

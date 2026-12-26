@@ -11,12 +11,29 @@ export const GA_ID = "G-G7JXJKGCDV";
 export const CONSENT_KEY = "vn-consent-v1";
 export const BRAND = "aruma";
 
+export const PREVIEW_CONSENT_KEY = "aruma-qa-consent-v1";
+
+export function isProductionContext(): boolean {
+  if (typeof window === "undefined") return false;
+  if (IS_QA_BUILD) return false;
+  const hostname = window.location.hostname;
+  if (hostname !== "vientonorte.io" && hostname !== "www.vientonorte.io") return false;
+  const pathname = window.location.pathname;
+  if (/\/qa(\/|$)/.test(pathname)) return false;
+  return true;
+}
+
+export function consentKey(): string {
+  return isProductionContext() ? CONSENT_KEY : PREVIEW_CONSENT_KEY;
+}
+
 export function readConsent(): "granted" | "denied" | null {
   try {
-    const raw = localStorage.getItem(CONSENT_KEY);
+    const raw = localStorage.getItem(consentKey());
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (typeof parsed === "object" && parsed.version !== 1) return null;
+    if (typeof parsed !== "object") return null;
+    if (parsed.version !== 1) return null;
     if (typeof parsed.analytics !== "boolean") return null;
     return parsed.analytics ? "granted" : "denied";
   } catch {
@@ -26,11 +43,25 @@ export function readConsent(): "granted" | "denied" | null {
 
 export function writeConsent(granted: boolean): void {
   try {
+    const currentRaw = localStorage.getItem(consentKey());
+    let keepAds = false;
+    
+    if (currentRaw) {
+      try {
+        const prevParsed = JSON.parse(currentRaw);
+        if (typeof prevParsed === "object" && prevParsed.version === 1 && typeof prevParsed.ads === "boolean") {
+          keepAds = prevParsed.ads;
+        }
+      } catch {
+        // Ignore parse errors for previous data
+      }
+    }
+
     localStorage.setItem(
-      CONSENT_KEY,
+      consentKey(),
       JSON.stringify({
         analytics: granted,
-        ads: false,
+        ads: granted ? keepAds : false,
         ts: Date.now(),
         version: 1,
       })
@@ -41,37 +72,107 @@ export function writeConsent(granted: boolean): void {
 }
 
 export function canTrack(): boolean {
-  if (IS_QA_BUILD) return false;
-  const hostname = window.location.hostname;
-  if (hostname !== "vientonorte.io" && hostname !== "www.vientonorte.io") return false;
-  const pathname = window.location.pathname;
-  if (pathname.includes("/qa/")) return false;
-  return readConsent() === "granted";
+  return isProductionContext() && readConsent() === "granted";
+}
+
+const ALLOWED_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid"];
+const MAX_VALUE_LENGTH = 256;
+ 
+const UNSAFE_VALUE = /@|%40|%[01][0-9a-f]|%7f|[\u0000-\u001f\u007f]/i;
+
+export function sanitizeUrl(href: string): string {
+  try {
+    const u = new URL(href);
+    
+    if (u.protocol !== "https:" && u.protocol !== "http:") {
+      return "";
+    }
+
+    const searchParamsRaw = u.search.slice(1).split("&");
+    const allowedKeys = new Set(ALLOWED_PARAMS);
+    const filteredPairs: string[] = [];
+    const seen = new Set<string>();
+
+    for (const pair of searchParamsRaw) {
+      if (!pair) continue;
+      
+      const eqIndex = pair.indexOf("=");
+      if (eqIndex <= 0) continue;
+
+      const value = pair.slice(eqIndex + 1);
+      let key: string | undefined;
+
+      try {
+        key = decodeURIComponent(pair.slice(0, eqIndex)).toLowerCase();
+      } catch {
+        continue;
+      }
+
+      if (!key || !allowedKeys.has(key)) continue;
+      
+      // Check value length and safety
+      if (!value || value.length > MAX_VALUE_LENGTH || UNSAFE_VALUE.test(value)) continue;
+
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      filteredPairs.push(`${key}=${value}`);
+    }
+
+    const queryString = filteredPairs.length > 0 ? "?" + filteredPairs.join("&") : "";
+    return u.origin + u.pathname + queryString;
+  } catch {
+    return "";
+  }
 }
 
 export function safePageLocation(): string {
-  const origin = window.location.origin;
-  let path = window.location.pathname;
-  const searchParams = new URLSearchParams(window.location.search);
+  return sanitizeUrl(window.location.href) || window.location.origin + window.location.pathname;
+}
+
+export function safeReferrer(): string {
+  const ref = document.referrer;
+  if (!ref) return "";
   
-  const paramsToInclude = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid"];
-  const includedParams: string[] = [];
+  const clean = sanitizeUrl(ref);
+  if (clean) return clean;
 
-  for (const key of paramsToInclude) {
-    if (searchParams.has(key)) {
-      includedParams.push(`${key}=${encodeURIComponent(searchParams.get(key)!)}`);
-    }
+  try {
+    return new URL(ref).origin + "/";
+  } catch {
+    return "";
   }
+}
 
-  if (includedParams.length > 0) {
-    path += `?${includedParams.join("&")}`;
+// Solo se quitan búsquedas y valores con datos personales; el resto de la URL no se toca.
+export function cleanAddressBar(): void {
+  if (!isProductionContext()) return;
+
+  const pairs = window.location.search.slice(1).split("&").filter(Boolean);
+  const kept = pairs.filter((pair) => {
+    const index = pair.indexOf("=");
+    const key = index !== -1 ? pair.slice(0, index).toLowerCase() : pair;
+    const value = index !== -1 ? pair.slice(index + 1) : "";
+    return !["q", "s", "search", "query", "keyword"].includes(key) &&
+           !UNSAFE_VALUE.test(value) &&
+           (value.length <= MAX_VALUE_LENGTH || value.length === 0);
+  });
+
+  const query = kept.length > 0 ? "?" + kept.join("&") : "";
+  if (query !== window.location.search) {
+    window.history.replaceState(window.history.state, "", window.location.origin + window.location.pathname + query + window.location.hash);
   }
+}
 
-  return origin + path;
+function urlFields(): Record<string, string> {
+  const referrer = safeReferrer();
+  return { page_location: safePageLocation(), ...(referrer ? { page_referrer: referrer } : {}) };
 }
 
 export function loadGa4(): boolean {
   if (!canTrack()) return false;
+
+  cleanAddressBar();
 
   // Disable existing tracking for this ID
   (window as unknown as Record<string, unknown>)["ga-disable-" + GA_ID] = false;
@@ -110,14 +211,15 @@ export function loadGa4(): boolean {
 
   // Set page info
   window.gtag("set", {
-    page_location: safePageLocation(),
+    ...urlFields(),
     brand: BRAND
   });
 
   // Configure GA4
   window.gtag("config", GA_ID, {
     send_page_view: false,
-    page_location: safePageLocation()
+    brand: BRAND,
+    ...urlFields()
   });
 
   // Add script to head
@@ -133,27 +235,47 @@ export function loadGa4(): boolean {
 export function trackEvent(name: string, params: Record<string, string> = {}): void {
   if (!canTrack() || !window.gtag) return;
 
-  const location = safePageLocation();
+  const fields = urlFields();
   
-  window.gtag("set", { page_location: location });
-  window.gtag("event", name, { ...params, brand: BRAND, page_location: location, send_to: GA_ID });
+  window.gtag("set", fields);
+  window.gtag("event", name, { ...params, brand: BRAND, ...fields, send_to: GA_ID });
+}
+
+export function syncPageFields(): void {
+  if (!canTrack() || !window.gtag) {
+    return;
+  }
+  
+  window.gtag("set", urlFields());
+}
+
+export const GOOGLE_COOKIE_RE = /^(_ga|_gid|_gat|_gcl|_gac)/;
+
+export function clearGoogleCookies(): void {
+  if (typeof document === "undefined" || typeof location === "undefined") return;
+  const host = location.hostname;
+  const domains: Array<string | undefined> = [undefined];
+  const isIpOrLocal = host === "localhost" || /^[\d.]+$/.test(host) || host.includes(":");
+  if (!isIpOrLocal) {
+    domains.push(host);
+    if (host.startsWith("www.")) domains.push(host.slice(4), `.${host.slice(4)}`);
+    else domains.push(`.${host}`);
+    const parts = host.split(".");
+    if (parts.length >= 2) domains.push(`.${parts.slice(-2).join(".")}`);
+  }
+  for (const cookie of document.cookie.split(";")) {
+    const name = cookie.split("=")[0].trim();
+    if (!GOOGLE_COOKIE_RE.test(name)) continue;
+    for (const d of domains) {
+      const domainAttr = d ? `; domain=${d}` : "";
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domainAttr}`;
+    }
+  }
 }
 
 export function revokeGa4(): void {
   (window as unknown as Record<string, unknown>)["ga-disable-" + GA_ID] = true;
   window.gtag?.("consent", "update", { analytics_storage: "denied" });
 
-  // Revoke cookies starting with _ga
-  const cookies = document.cookie.split(";");
-  for (const cookie of cookies) {
-    const name = cookie.trim().split("=")[0];
-    if (name.startsWith("_ga")) {
-      // Format 1: No domain
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-      // Format 2: With current hostname
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${window.location.hostname}`;
-      // Format 3: With specific domain
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.vientonorte.io`;
-    }
-  }
+  if (isProductionContext()) clearGoogleCookies();
 }
