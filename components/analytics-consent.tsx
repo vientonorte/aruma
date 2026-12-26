@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { consentKey, readConsent, writeConsent, loadGa4, revokeGa4, syncPageFields, cleanAddressBar, trackEvent } from "@/lib/ga4";
+import { consentKey, readConsent, writeConsent, loadGa4, revokeGa4, syncPageFields, cleanAddressBar, restoreScrollAfterReload, trackEvent } from "@/lib/ga4";
 import { withBasePath } from "@/lib/site-path";
 
 const COPY = {
@@ -20,6 +20,7 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "pt" }) {
 
   useEffect(() => {
     cleanAddressBar();
+    restoreScrollAfterReload();
   }, []); // debe ir antes de los efectos que cargan GA4
 
   useEffect(() => {

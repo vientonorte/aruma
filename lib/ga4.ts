@@ -169,10 +169,38 @@ function urlFields(): Record<string, string> {
   return { page_location: safePageLocation(), ...(referrer ? { page_referrer: referrer } : {}) };
 }
 
+// Sin consentimiento vigente (también si se revocó en otra pestaña) no sale ningún envío de medición.
+export function installSendGuard(): void {
+  const w = window as unknown as { __ga4SendGuard?: boolean };
+  if (w.__ga4SendGuard) return;
+  w.__ga4SendGuard = true;
+
+  const blocked = (url: unknown) => /google-analytics\.com|analytics\.google\.com|doubleclick\.net|\/g\/collect/.test(String(url)) && readConsent() !== "granted";
+
+  if (window.navigator?.sendBeacon) {
+    const beacon = window.navigator.sendBeacon.bind(window.navigator);
+    window.navigator.sendBeacon = function (url: string | URL, data?: BodyInit | null): boolean {
+      if (blocked(url)) return true;
+      return beacon(url, data);
+    };
+  }
+
+  if (window.fetch) {
+    const send = window.fetch.bind(window);
+    window.fetch = function (input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+      if (blocked(typeof input === "object" && "url" in input ? input.url : input)) {
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
+      return send(input, init);
+    };
+  }
+}
+
 export function loadGa4(): boolean {
   if (!canTrack()) return false;
 
   cleanAddressBar();
+  installSendGuard();
 
   // Disable existing tracking for this ID
   (window as unknown as Record<string, unknown>)["ga-disable-" + GA_ID] = false;
@@ -273,9 +301,39 @@ export function clearGoogleCookies(): void {
   }
 }
 
+// La recarga descarta la cola en memoria de gtag; el guardia de envíos bloquea lo que intente salir al descargar.
 export function revokeGa4(): void {
+  const script = document.querySelector('script[data-ga4-id]');
   (window as unknown as Record<string, unknown>)["ga-disable-" + GA_ID] = true;
   window.gtag?.("consent", "update", { analytics_storage: "denied" });
 
   if (isProductionContext()) clearGoogleCookies();
+
+  if (script) {
+    reloadKeepingScroll();
+  }
+}
+
+export function restoreScrollAfterReload(): void {
+    try {
+        const scrollData = sessionStorage.getItem("aruma-reload-scroll");
+        if (!scrollData) return;
+
+        const { href, y } = JSON.parse(scrollData);
+        sessionStorage.removeItem("aruma-reload-scroll");
+        if (href !== window.location.href) return;
+
+        [300, 1500].forEach(delay => {
+            setTimeout(() => {
+                window.scrollTo({ top: y, behavior: "instant" });
+            }, delay);
+        });
+    } catch {}
+}
+
+export function reloadKeepingScroll(): void {
+    try {
+        sessionStorage.setItem("aruma-reload-scroll", JSON.stringify({ href: window.location.href, y: window.scrollY }));
+    } catch {}
+    window.location.reload();
 }

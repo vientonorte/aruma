@@ -25,10 +25,11 @@ function load({ url = "https://vientonorte.io/aruma/flash/", qa = false, stored 
   const localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   location.hash = u.hash;
   const replaced = [];
-  const window = { location, history: { state: null, replaceState: (_s, _t, href) => replaced.push(href) } };
+  const sent = []; let reloadCount = 0; location.reload = () => { reloadCount++; };
+  const window = { navigator: { sendBeacon: (u) => { sent.push(String(u)); return true; } }, fetch: async (u) => { sent.push(String(u)); }, location, history: { state: null, replaceState: (_s, _t, href) => replaced.push(href) } };
   const mod = { exports: {} };
-  vm.runInNewContext(SOURCE, { module: mod, exports: mod.exports, require: () => ({ IS_QA_BUILD: qa }), window, document, location, localStorage, URL, Set, console });
-  return { ga: mod.exports, window, store, written, scripts, replaced };
+  vm.runInNewContext(SOURCE, { module: mod, exports: mod.exports, require: () => ({ IS_QA_BUILD: qa }), window, document, location, localStorage, URL, Set, WeakMap, Response, console });
+  return { sent, reloads: () => reloadCount, ga: mod.exports, window, store, written, scripts, replaced };
 }
 
 const consent = (analytics, ads) => JSON.stringify({ analytics, ads, ts: 1, version: 1 });
@@ -208,4 +209,23 @@ test("syncPageFields no envía eventos", () => {
   // El último evento debe ser 'set' (o similar), no un nuevo 'event' de página
   const lastEvent = events(env)[events(env).length - 1];
   assert.equal(lastEvent[0], "set");
+});
+
+test('guardia: tras revocar no sale ningún envío y al aceptar vuelve', async () => {
+  const env = load({ stored: { "vn-consent-v1": consent(true, false) } });
+  env.ga.installSendGuard(); env.ga.installSendGuard();
+  const url = "https://www.google-analytics.com/g/collect?en=scroll";
+  env.window.navigator.sendBeacon(url); assert.equal(env.sent.length, 1);
+  env.ga.writeConsent(false);
+  assert.equal(env.window.navigator.sendBeacon(url), true);
+  await env.window.fetch(url);  // la prueba es async
+  assert.equal(env.sent.length, 1);
+  env.window.navigator.sendBeacon("https://example.test/otro"); assert.equal(env.sent.length, 2);
+  env.ga.writeConsent(true);
+  env.window.navigator.sendBeacon(url); assert.equal(env.sent.length, 3);
+});
+
+test('revocar recarga solo si gtag estaba cargado', () => {
+  const a = load(); a.ga.revokeGa4(); assert.equal(a.reloads(), 0);
+  const b = load({ stored: { "vn-consent-v1": consent(true, false) } }); b.ga.loadGa4(); assert.equal(b.scripts.length, 1); b.ga.revokeGa4(); assert.equal(b.reloads(), 1);
 });
