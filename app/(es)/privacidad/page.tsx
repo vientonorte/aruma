@@ -15,7 +15,11 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Datos que tratamos",
-    body: "Este sitio es completamente estático y no recopila datos personales por sí mismo: no usa formularios propios, cookies de seguimiento ni analítica. Los únicos datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión (nombre, correo electrónico y, opcionalmente, teléfono).",
+    body: "Este sitio es completamente estático y no recopila datos personales por sí mismo: no usa formularios propios. Los únicos datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión (nombre, correo electrónico y, opcionalmente, teléfono).",
+  },
+  {
+    title: "Medición de visitas",
+    body: "Solo si aceptas en el aviso, usamos Google Analytics 4 (de Google) con cookies para contar páginas vistas, diseños flash vistos y clics para cotizar o reservar. No enviamos a Analytics tu nombre, correo ni teléfono. No se usa para publicidad. Sin tu aceptación no se carga. Puedes cambiar tu elección cuando quieras en 'Preferencias de cookies' al final de la página. Google puede tratar los datos fuera de Chile. La elección se guarda en tu navegador y vale también para vientonorte.io.",
   },
   {
     title: "Reservas a través de Google Calendar",
@@ -42,7 +46,7 @@ export default function PrivacidadPage() {
         Política de privacidad
       </Heading>
       <Text muted className="mt-4">
-        Última actualización: junio de 2026
+        Última actualización: diciembre de 2026
       </Text>
       <div className="mt-12 space-y-10">
         {sections.map((section) => (
