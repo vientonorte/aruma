@@ -171,11 +171,11 @@ function urlFields(): Record<string, string> {
 
 // Sin consentimiento vigente (también si se revocó en otra pestaña) no sale ningún envío de medición.
 export function installSendGuard(): void {
-  const w = window as unknown as { __ga4SendGuard?: boolean };
+  const w = window as unknown as { __ga4SendGuard?: boolean; __ga4Latched?: boolean };
   if (w.__ga4SendGuard) return;
   w.__ga4SendGuard = true;
 
-  const blocked = (url: unknown) => /google-analytics\.com|analytics\.google\.com|doubleclick\.net|\/g\/collect/.test(String(url)) && readConsent() !== "granted";
+  const blocked = (url: unknown) => /google-analytics\.com|analytics\.google\.com|doubleclick\.net|\/g\/collect/.test(String(url)) && (w.__ga4Latched === true || readConsent() !== "granted");
 
   if (window.navigator?.sendBeacon) {
     const beacon = window.navigator.sendBeacon.bind(window.navigator);
@@ -331,9 +331,15 @@ export function restoreScrollAfterReload(): void {
     } catch {}
 }
 
+// Si la página no pudo guardar su borrador, no se recarga: los envíos quedan cortados hasta la próxima carga.
 export function reloadKeepingScroll(): void {
-    try {
-        sessionStorage.setItem("aruma-reload-scroll", JSON.stringify({ href: window.location.href, y: window.scrollY }));
-    } catch {}
-    window.location.reload();
+  if (window.dispatchEvent && !window.dispatchEvent(new Event("aruma:before-reload", { cancelable: true }))) {
+    (window as unknown as { __ga4Latched?: boolean }).__ga4Latched = true;
+    return;
+  }
+
+  try {
+    sessionStorage.setItem("aruma-reload-scroll", JSON.stringify({ href: window.location.href, y: window.scrollY }));
+  } catch {}
+  window.location.reload();
 }
