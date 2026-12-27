@@ -4,7 +4,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { MapPin, Navigation } from 'lucide-react';
 import { Card } from '../atoms/card';
 import { Heading, Text, Overline } from '../atoms/typography';
@@ -14,6 +14,7 @@ import { fill, translateArea } from '@/lib/i18n/dictionary';
 import { formatBusinessHours } from '@/lib/business-hours';
 
 export function GoogleMapsSection() {
+  const [showMap, setShowMap] = useState(false);
   const config = useBrandConfig();
   const { location } = config;
   const { locale, t } = useI18n();
@@ -68,14 +69,24 @@ export function GoogleMapsSection() {
         {hasEmbed ? (
           <Card variant="default" className="overflow-hidden p-0">
             <div className="relative aspect-[4/3] w-full sm:aspect-video">
-              <iframe
-                title={fill(t.maps.iframeTitle, { area })}
-                src={location.mapsEmbedUrl}
-                className="absolute inset-0 h-full w-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
+              {showMap ? (
+                <iframe
+                  title={fill(t.maps.iframeTitle, { area })}
+                  src={location.mapsEmbedUrl}
+                  className="absolute inset-0 h-full w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowMap(true)}
+                  className="absolute inset-0 m-auto h-fit w-fit rounded border border-botanical px-4 py-2 text-sm font-medium text-botanical focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                >
+                  {t.maps.showMap}
+                </button>
+              )}
             </div>
           </Card>
         ) : (

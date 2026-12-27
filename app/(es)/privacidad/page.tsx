@@ -22,6 +22,10 @@ const sections = [
     body: "Solo si aceptas en el aviso, usamos Google Analytics 4 (de Google) con cookies para contar páginas vistas, diseños flash vistos y clics para cotizar o reservar. No enviamos a Analytics tu nombre, correo ni teléfono. No se usa para publicidad. Sin tu aceptación no se carga. Puedes cambiar tu elección cuando quieras en 'Preferencias de cookies' al final de la página. Google puede tratar los datos fuera de Chile. La elección se guarda en tu navegador y vale también para vientonorte.io.",
   },
   {
+    title: "Mapa de ubicación",
+    body: "El mapa de Google Maps se carga solo si pulsas 'Mostrar mapa'. Al cargarlo o al abrir el enlace a Google Maps, Google recibe datos de conexión, como tu dirección IP, y puede usar cookies según su propia política de privacidad.",
+  },
+  {
     title: "Reservas a través de Google Calendar",
     body: "Las reservas se gestionan mediante la página de citas de Google Calendar. Al agendar, tus datos son tratados por Google según su propia política de privacidad. Nosotros solo accedemos a la información de la cita para confirmar y coordinar tu sesión.",
   },

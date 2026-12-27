@@ -160,6 +160,7 @@ export interface Dictionary {
     heading: string;
     zone: string; // «{area}»
     openMaps: string;
+    showMap: string;
     iframeTitle: string; // «{area}»
     soon: string;
     areaOverrides: Record<string, string>;
@@ -555,6 +556,7 @@ const es: Dictionary = {
     heading: 'Ubicación del estudio',
     zone: 'Zona de atención en {area}. La dirección exacta se confirma al reservar tu sesión.',
     openMaps: 'Abrir en Google Maps',
+    showMap: 'Mostrar mapa',
     iframeTitle: 'Mapa de ubicación de ĀRŪḾA en {area}',
     soon: 'Mapa disponible próximamente. Contáctanos al reservar para coordinar la ubicación.',
     areaOverrides: {},
@@ -951,6 +953,7 @@ const pt: Dictionary = {
     heading: 'Localização do estúdio',
     zone: 'Área de atendimento: {area}. O endereço exato é confirmado ao reservar a sua sessão.',
     openMaps: 'Abrir no Google Maps',
+    showMap: 'Mostrar mapa',
     iframeTitle: 'Mapa da localização do ĀRŪḾA em {area}',
     soon: 'Mapa disponível em breve. Fale com a gente ao reservar para combinar a localização.',
     areaOverrides: {
