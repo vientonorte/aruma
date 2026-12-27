@@ -8,6 +8,7 @@ import { canonicalUrl } from '@/lib/canonical';
 import { buildOpenGraph, ogImage } from './open-graph';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { InstagramLink } from '@/components/instagram-link';
+import { AnalyticsConsent } from '@/components/analytics-consent';
 import { I18nProvider } from './context';
 import { HTML_LANG, getDictionary, localePath, type Locale } from './dictionary';
 
@@ -126,6 +127,7 @@ export function LocaleRootLayout({
               />
             </MotionProvider>
           </BrandConfigProvider>
+          <AnalyticsConsent locale={locale} />
         </I18nProvider>
       </body>
     </html>

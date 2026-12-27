@@ -36,13 +36,41 @@ export default function BrandPage() {
   const [copied, setCopied] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
+  // Borrador guardado antes de una recarga por revocación: se restaura sin validar (puede estar a medio escribir).
   useEffect(() => {
-    // localStorage solo existe en el cliente: hidratar aquí (y no en el
-    // inicializador de useState) evita desajustes con el HTML prerenderizado.
+    try {
+      const raw = sessionStorage.getItem("aruma-brand-draft");
+      if (raw) {
+        const draft = JSON.parse(raw);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setConfig(draft.config);
+        setEditing(draft.editing);
+        setTimeout(() => sessionStorage.removeItem("aruma-brand-draft"), 0);
+        return;
+      }
+    } catch {}
+
     const stored = loadStoredBrandConfig();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (stored) setConfig(stored);
+    if (stored) {
+      setConfig(stored);
+    }
   }, []);
+
+  useEffect(() => {
+    const handleBeforeReload = (event: Event) => {
+      try {
+        sessionStorage.setItem("aruma-brand-draft", JSON.stringify({ config, editing }));
+      } catch {
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener("aruma:before-reload", handleBeforeReload);
+
+    return () => {
+      window.removeEventListener("aruma:before-reload", handleBeforeReload);
+    };
+  }, [config, editing]);
 
   function update(partial: Partial<BrandConfig>) {
     setConfig((prev) => {

@@ -27,6 +27,8 @@ jobs:
         run: npm run flash:test
       - name: Catálogo flash — verificación de public/flash
         run: npm run flash:verify
+      - name: Analytics (consentimiento y saneo)
+        run: npm run analytics:test
       - name: Lint
         run: npm run lint
       - name: Build

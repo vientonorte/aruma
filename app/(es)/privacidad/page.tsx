@@ -15,7 +15,15 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Datos que tratamos",
-    body: "Este sitio es completamente estático y no recopila datos personales por sí mismo: no usa formularios propios, cookies de seguimiento ni analítica. Los únicos datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión (nombre, correo electrónico y, opcionalmente, teléfono).",
+    body: "Este sitio no usa formularios propios. Al agendar una sesión recibimos los datos que tú entregas voluntariamente (nombre, correo electrónico y, opcionalmente, teléfono). Si aceptas la medición de visitas, Google Analytics usa cookies e identificadores en línea para registrar datos de navegación, como se explica a continuación.",
+  },
+  {
+    title: "Medición de visitas",
+    body: "Solo si aceptas en el aviso, usamos Google Analytics 4 (de Google) con cookies para contar páginas vistas, diseños flash vistos y clics para cotizar o reservar. No enviamos a Analytics tu nombre, correo ni teléfono. No se usa para publicidad. Sin tu aceptación no se carga. Puedes cambiar tu elección cuando quieras en 'Preferencias de cookies' al final de la página. Google puede tratar los datos fuera de Chile. La elección se guarda en tu navegador y vale también para vientonorte.io.",
+  },
+  {
+    title: "Mapa de ubicación",
+    body: "El mapa de Google Maps se carga solo si pulsas 'Mostrar mapa'. Al cargarlo o al abrir el enlace a Google Maps, Google recibe datos de conexión, como tu dirección IP, y puede usar cookies según su propia política de privacidad.",
   },
   {
     title: "Reservas a través de Google Calendar",
@@ -23,7 +31,7 @@ const sections = [
   },
   {
     title: "Uso de la información",
-    body: "Usamos tus datos de contacto exclusivamente para coordinar, confirmar o reagendar tu sesión — tatuaje, shibari, fotografía o sesión dom. No compartimos tu información con terceros ni la usamos con fines publicitarios.",
+    body: "Usamos tus datos de contacto exclusivamente para coordinar, confirmar o reagendar tu sesión — tatuaje, shibari, fotografía o sesión dom. No usamos tus datos de contacto con fines publicitarios. Solo si aceptas la medición de visitas, los datos de navegación se envían a Google Analytics.",
   },
   {
     title: "Fotografías y consentimiento",
@@ -42,7 +50,7 @@ export default function PrivacidadPage() {
         Política de privacidad
       </Heading>
       <Text muted className="mt-4">
-        Última actualización: junio de 2026
+        Última actualización: diciembre de 2026
       </Text>
       <div className="mt-12 space-y-10">
         {sections.map((section) => (
