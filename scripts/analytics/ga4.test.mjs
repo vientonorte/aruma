@@ -241,3 +241,17 @@ test("si no se puede guardar el borrador: no recarga y los envíos siguen cortad
   assert.equal(env.reloads(), 0);
   assert.equal(env.sent.length, 0);
 });
+
+test('guardia: tras revocar no salen los envíos de diagnóstico de la etiqueta', async () => {
+  const env = load({ stored: { "vn-consent-v1": consent(true, false) } });
+  env.ga.installSendGuard();
+  env.ga.writeConsent(false);
+  await env.window.fetch("https://www.googletagmanager.com/td?id=G-X");
+  assert.equal(env.sent.length, 0);
+  await env.window.fetch("https://www.googletagmanager.com/a?id=G-X");
+  assert.equal(env.sent.length, 0);
+  await env.window.navigator.sendBeacon("https://www.googletagmanager.com/a?id=G-X", new ArrayBuffer(0));
+  assert.equal(env.sent.length, 0);
+  await env.window.fetch("https://www.googletagmanager.com/gtag/js?id=G-X");
+  assert.equal(env.sent.length, 1);
+});

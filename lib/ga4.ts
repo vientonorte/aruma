@@ -175,7 +175,7 @@ export function installSendGuard(): void {
   if (w.__ga4SendGuard) return;
   w.__ga4SendGuard = true;
 
-  const blocked = (url: unknown) => /google-analytics\.com|analytics\.google\.com|doubleclick\.net|\/g\/collect/.test(String(url)) && (w.__ga4Latched === true || readConsent() !== "granted");
+  const blocked = (url: unknown) => /google-analytics\.com|analytics\.google\.com|doubleclick\.net|\/g\/collect|www\.googletagmanager\.com\/td|www\.googletagmanager\.com\/a/.test(String(url)) && (w.__ga4Latched === true || readConsent() !== "granted");
 
   if (window.navigator?.sendBeacon) {
     const beacon = window.navigator.sendBeacon.bind(window.navigator);
