@@ -61,6 +61,23 @@ export function flashThemes(locale: Locale): Array<{ id: string; label: string; 
   return [...counts].map(([id, count]) => ({ id, label: themeLabel(id, locale), count }));
 }
 
+export const quoteFieldLabels: Record<Locale, string[]> = {
+  es: ["Zona del cuerpo:", "Tamaño deseado:", "Días/horarios preferidos:", "Teléfono/WhatsApp:"],
+  pt: ["Zona do corpo:", "Tamanho desejado:", "Dias/horários preferidos:", "Telefone/WhatsApp:"],
+};
+
+/** Inserta en el mensaje los datos que la persona escribió en el formulario. */
+export function fillQuote(body: string, labels: string[], values: string[]): string {
+  return body
+    .split("\r\n")
+    .map((line) => {
+      const i = labels.indexOf(line);
+      const value = i >= 0 ? (values[i] ?? "").trim() : "";
+      return value ? line + " " + value : line;
+    })
+    .join("\r\n");
+}
+
 /**
  * Correo de cotización con el diseño, su tamaño de referencia y el precio base ya escritos.
  * Cuerpo corto a propósito: va repetido en cada tarjeta y pesa en el HTML.
@@ -79,17 +96,7 @@ export function quoteMessage(item: FlashItem, locale: Locale): { subject: string
     ...(size ? [fill(f.mailtoSize, { size })] : []),
     fill(f.mailtoPrice, { price: basePriceLabel(locale) }),
     "",
-    ...(locale === "es" ? [
-      "Zona del cuerpo:",
-      "Tamaño deseado:",
-      "Días/horarios preferidos:",
-      "Teléfono/WhatsApp:"
-    ] : [
-      "Zona do corpo:",
-      "Tamanho desejado:",
-      "Dias/horários preferidos:",
-      "Telefone/WhatsApp:"
-    ]),
+    ...quoteFieldLabels[locale],
     "",
     m.thanks,
     "",

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { load } from "./load-ts.mjs";
 
-const { flashItems, quoteMessage, quoteMailto } = load("@/lib/flash");
+const { flashItems, quoteMessage, quoteMailto, quoteFieldLabels, fillQuote } = load("@/lib/flash");
 
 const expected = {
   es: ["Zona del cuerpo:", "Tamaño deseado:", "Días/horarios preferidos:", "Teléfono/WhatsApp:"],
@@ -36,5 +36,20 @@ for (const locale of ["es", "pt"]) {
       assert.equal(params.get("subject"), subject);
       assert.equal(params.get("body"), body);
     }
+  });
+}
+
+for (const locale of ["es", "pt"]) {
+  test("el formulario completa solo los campos escritos (" + locale + ")", () => {
+    const item = flashItems[0];
+    const { body } = quoteMessage(item, locale);
+    const filled = fillQuote(body, quoteFieldLabels[locale], ["brazo", "  ", "$& 3 cm", ""]);
+    const lines = filled.split("\r\n");
+    const labels = quoteFieldLabels[locale];
+    assert.ok(lines.includes(labels[0] + " brazo"));
+    assert.ok(lines.includes(labels[1]));
+    assert.ok(lines.includes(labels[2] + " $& 3 cm"));
+    assert.ok(lines.includes(labels[3]));
+    assert.ok(filled.includes(item.ref));
   });
 }
