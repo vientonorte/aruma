@@ -90,7 +90,7 @@ export function FlashCatalog({ locale, email }: { locale: Locale; email: string 
                 </figure>
                 <div className="flex flex-1 flex-col p-3 sm:p-4">
                   <p className="text-sm font-semibold leading-snug">{title}</p>
-                  {/* Referencia corta; el id completo va en data-design-id y en el correo de cotización. */}
+                  {/* La misma referencia corta va en la tarjeta y en el correo de cotización. */}
                   <p className="mt-0.5 whitespace-nowrap text-[0.6875rem] tracking-wide text-muted">
                     {f.refLabel} <span className="font-medium">{item.ref}</span>
                   </p>
