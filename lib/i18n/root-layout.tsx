@@ -109,16 +109,13 @@ export function LocaleRootLayout({
                   {
                     title: t.footer.sections.legal,
                     items: [
-                      // Páginas legales solo en español: en /pt/ se indica «(em espanhol)» + lang/hreflang es.
                       {
                         label: t.footer.links.privacy,
-                        href: '/privacidad',
-                        ...(locale === 'pt' ? { lang: 'es', note: t.footer.links.legalNote } : {}),
+                        href: locale === 'pt' ? '/pt/privacidad/' : '/privacidad',
                       },
                       {
                         label: t.footer.links.terms,
-                        href: '/terminos',
-                        ...(locale === 'pt' ? { lang: 'es', note: t.footer.links.legalNote } : {}),
+                        href: locale === 'pt' ? '/pt/termos/' : '/terminos',
                       },
                     ],
                   },

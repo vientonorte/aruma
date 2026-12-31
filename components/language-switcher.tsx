@@ -19,7 +19,13 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const [hash, setHash] = useState("");
   // En el catálogo flash el selector lleva a la misma página en el otro idioma; en el resto, a la home (como antes).
   const pathname = usePathname() ?? "/";
-  const target = /^(\/pt)?\/flash\/?$/.test(pathname) ? "/flash/" : "/";
+  const normalized = pathname.endsWith("/") ? pathname : pathname + "/";
+  const targetHref = (option: Locale): string => {
+    if (normalized === "/flash/" || normalized === "/pt/flash/") return localePath(option, "/flash/");
+    if (normalized === "/privacidad/" || normalized === "/pt/privacidad/") return localePath(option, "/privacidad/");
+    if (normalized === "/terminos/" || normalized === "/pt/termos/") return option === "pt" ? "/pt/termos/" : "/terminos/";
+    return localePath(option, "/");
+  };
 
   useEffect(() => {
     const sync = () => setHash(window.location.hash);
@@ -37,14 +43,14 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
           return (
             <li key={opt.locale}>
               <a
-                href={`${withBasePath(localePath(opt.locale, target))}${hash}`}
+                href={`${withBasePath(targetHref(opt.locale))}${hash}`}
                 lang={opt.lang}
                 hrefLang={opt.lang}
                 aria-current={current ? "true" : undefined}
                 onClick={(e) => {
                   // Lee el hash en el momento del clic (puede haber cambiado sin hashchange).
                   const h = window.location.hash;
-                  if (h) e.currentTarget.href = `${withBasePath(localePath(opt.locale, target))}${h}`;
+                  if (h) e.currentTarget.href = `${withBasePath(targetHref(opt.locale))}${h}`;
                 }}
                 className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-1.5 text-sm sm:min-h-10 sm:min-w-10 sm:px-2 font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   current
