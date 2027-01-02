@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Reservas",
-    body: "Las sesiones se agendan a través de la página de citas de Google Calendar enlazada desde este sitio. La reserva queda confirmada cuando recibes la confirmación automática de Google Calendar en tu correo.",
+    body: "Las sesiones se solicitan por correo o por mensaje directo en Instagram (@arumachile) y se coordinan directamente con el estudio.",
   },
   {
     title: "Cancelaciones y reagendamiento",
