@@ -25,6 +25,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Catálogo flash — pruebas del saneador
         run: npm run flash:test
+      - name: Catálogo flash — mensajes de cotización
+        run: npm run flash:quote-test
       - name: Catálogo flash — verificación de public/flash
         run: npm run flash:verify
       - name: Lint

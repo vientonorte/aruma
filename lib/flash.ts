@@ -65,25 +65,46 @@ export function flashThemes(locale: Locale): Array<{ id: string; label: string; 
  * Correo de cotización con el diseño, su tamaño de referencia y el precio base ya escritos.
  * Cuerpo corto a propósito: va repetido en cada tarjeta y pesa en el HTML.
  */
-export function quoteMailto(email: string, item: FlashItem, locale: Locale): string {
+export function quoteMessage(item: FlashItem, locale: Locale): { subject: string; body: string } {
   const t = getDictionary(locale);
   const f = t.flashCatalog;
   const m = t.mailto;
   const title = locale === "pt" ? item.name_pt : item.name_es;
   const size = formatSize(item.size);
-  const subject = fill(f.mailtoSubject, { title, id: item.id });
-  const body = [
+
+  const bodyLines: string[] = [
     m.greeting,
     "",
-    fill(f.mailtoWant, { title, id: item.id }),
+    fill(f.mailtoWant, { title, id: item.ref }),
     ...(size ? [fill(f.mailtoSize, { size })] : []),
     fill(f.mailtoPrice, { price: basePriceLabel(locale) }),
+    "",
+    ...(locale === "es" ? [
+      "Zona del cuerpo:",
+      "Tamaño deseado:",
+      "Días/horarios preferidos:",
+      "Teléfono/WhatsApp:"
+    ] : [
+      "Zona do corpo:",
+      "Tamanho desejado:",
+      "Dias/horários preferidos:",
+      "Telefone/WhatsApp:"
+    ]),
     "",
     m.thanks,
     "",
     m.signoff,
     "",
-  ].join("\r\n");
+  ];
+
+  const body = bodyLines.join("\r\n");
+  const subject = fill(f.mailtoSubject, { title, id: item.ref });
+
+  return { subject, body };
+}
+
+export function quoteMailto(email: string, item: FlashItem, locale: Locale): string {
+  const { subject, body } = quoteMessage(item, locale);
   // RFC 6068: espacios como %20 (igual que la reserva del home).
   return "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 }
