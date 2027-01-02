@@ -23,6 +23,7 @@ import { useI18n } from '@/lib/i18n/context';
 import { fill, getDictionary, translateSession, type Locale } from '@/lib/i18n/dictionary';
 import { formatBusinessHours } from '@/lib/business-hours';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/instagram';
+import { CALENDAR_BOOKING_ENABLED } from '@/lib/calendar-booking';
 
 /** Notas de puesta en marcha. El build público (NODE_ENV=production) no las pinta. */
 const SHOW_STUDIO_SETUP = process.env.NODE_ENV !== 'production';
@@ -120,7 +121,7 @@ export function GoogleBookingPanel() {
   const businessHours = formatBusinessHours(config.businessHoursRules, config.timezone, locale);
   const [selectedId, setSelectedId] = useState(config.sessionTypes[0]?.id ?? '');
   const selectedSession = sessions.find((s) => s.id === selectedId) ?? sessions[0];
-  const bookingUrl = resolveBookingUrlFromConfig(config, selectedSession);
+  const bookingUrl = CALENDAR_BOOKING_ENABLED ? resolveBookingUrlFromConfig(config, selectedSession) : '';
   const bookingReady = isValidBookingUrl(bookingUrl);
   const contactEmail = config.contactEmail?.trim();
 
@@ -136,7 +137,7 @@ export function GoogleBookingPanel() {
         </Text>
       </div>
 
-      {!bookingReady && SHOW_STUDIO_SETUP && (
+      {CALENDAR_BOOKING_ENABLED && !bookingReady && SHOW_STUDIO_SETUP && (
         <div className="mt-6 sm:mt-8">
           <StatusMessage
             type="warning"
@@ -254,7 +255,7 @@ export function GoogleBookingPanel() {
           >
             {b.writeToBook}
           </ButtonLink>
-        ) : SHOW_STUDIO_SETUP ? (
+        ) : CALENDAR_BOOKING_ENABLED && SHOW_STUDIO_SETUP ? (
           <div className="text-center">
             <p className="text-sm text-muted">
               La agenda de Google aún no está activa.
@@ -287,6 +288,7 @@ export function GoogleBookingPanel() {
         </p>
       </div>
 
+      {CALENDAR_BOOKING_ENABLED && (
       <ul
         className="mt-8 grid gap-3 sm:grid-cols-2"
         aria-label={b.benefitsLabel}
@@ -310,6 +312,7 @@ export function GoogleBookingPanel() {
           );
         })}
       </ul>
+      )}
     </Card>
   );
 }

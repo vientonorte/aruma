@@ -1,4 +1,5 @@
 import { brandConfig } from './brand.config';
+import { CALENDAR_BOOKING_ENABLED } from './calendar-booking';
 import { toOpeningHoursSpecification } from './business-hours';
 import { isValidBookingUrl } from './brand-storage';
 import { INSTAGRAM_URL } from './instagram';
@@ -95,7 +96,7 @@ export function buildWebSiteJsonLd(locale: Locale = 'es') {
     description: SITE_DESCRIPTION[locale],
   };
 
-  if (isValidBookingUrl(brandConfig.bookingUrl)) {
+  if (CALENDAR_BOOKING_ENABLED && isValidBookingUrl(brandConfig.bookingUrl)) {
     jsonLd.potentialAction = {
       '@type': 'ReserveAction',
       target: {
