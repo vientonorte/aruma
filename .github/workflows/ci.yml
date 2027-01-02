@@ -35,6 +35,8 @@ jobs:
         run: npm run build
       - name: SEO (canonical, hreflang, sitemap y vercel.json) — producción
         run: npm run seo:check
+      - name: Reserva pública — contenido HTML de producción
+        run: npm run booking:check
       - name: Build de QA (el canonical debe apuntar a producción)
         run: npm run build
         env:
@@ -43,5 +45,9 @@ jobs:
           NEXT_PUBLIC_NOINDEX: "1"
       - name: SEO — QA (noindex, canonical a producción, sitemap vacío)
         run: npm run seo:check
+        env:
+          SEO_MODE: qa
+      - name: Reserva pública — contenido HTML de QA
+        run: npm run booking:check
         env:
           SEO_MODE: qa

@@ -462,7 +462,7 @@ const es: Dictionary = {
       {
         step: '01',
         title: 'Elige tu práctica',
-        description: 'Tatuaje, shibari, fotografía o sesión dom. Abre la agenda y reserva el cupo.',
+        description: 'Tatuaje, shibari, fotografía o sesión dom. Solicita tu reserva por correo o Instagram.',
       },
       {
         step: '02',
@@ -857,7 +857,7 @@ const pt: Dictionary = {
         step: '01',
         title: 'Escolha a sua prática',
         description:
-          'Tatuagem, shibari, fotografia ou sessão dom. Abra a agenda e reserve a sua vaga.',
+          'Tatuagem, shibari, fotografia ou sessão dom. Solicite sua reserva por e-mail ou Instagram.',
       },
       {
         step: '02',
