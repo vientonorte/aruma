@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Datos que tratamos",
-    body: "Este sitio es completamente estático y no recopila datos personales por sí mismo: no usa formularios propios, cookies de seguimiento ni analítica. Los únicos datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión (nombre, correo electrónico y, opcionalmente, teléfono).",
+    body: "Este sitio es estático y no usa cookies de seguimiento ni analítica. El catálogo flash incluye un formulario de cotización que solo prepara un mensaje en tu navegador, después de que marcas la casilla de consentimiento: el sitio no envía ni guarda esos datos. Tú decides si copias el mensaje para Instagram. El correo se abre solo si pulsas «Abrir en mi correo». Los datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión o al enviarnos una cotización (por ejemplo nombre, correo electrónico, teléfono, zona del cuerpo, tamaño y horarios). La página de inicio puede mostrar un mapa incorporado de Google Maps; al cargarlo, Google recibe datos de acceso y los trata según su propia política de privacidad.",
   },
   {
     title: "Reservas a través de Google Calendar",

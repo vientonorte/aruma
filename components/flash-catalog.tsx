@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basePriceLabel, flashItems, flashThemes, formatSize, quoteMailto } from "@/lib/flash";
 import { fill, getDictionary, localePath, type Locale } from "@/lib/i18n/dictionary";
+import { FlashQuoteChannels } from "@/components/flash-quote-channels";
 import { withBasePath } from "@/lib/site-path";
 
 /** Tarjetas por «página»: el HTML inicial trae solo estas; el resto se muestra con «Mostrar más» (múltiplo de 2, 3 y 4 columnas). */
@@ -44,7 +45,7 @@ export function FlashCatalog({ locale, email }: { locale: Locale; email: string 
   // «Mostrar más»: el foco pasa a la primera tarjeta nueva (si no, quedaría en un botón que se movió).
   useEffect(() => {
     if (focusIndex.current === null) return;
-    listRef.current?.querySelectorAll<HTMLAnchorElement>("li a")[focusIndex.current]?.focus();
+    listRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-flash-quote]")[focusIndex.current]?.focus();
     focusIndex.current = null;
   }, [visible]);
 
@@ -100,10 +101,11 @@ export function FlashCatalog({ locale, email }: { locale: Locale; email: string 
                     {price}
                   </p>
                   <div className="mt-auto pt-3">
-                    <a href={email ? quoteMailto(email, item, locale) : reservaHref} className={action + " w-full"}>
+                    <a data-flash-quote href={email ? quoteMailto(email, item, locale) : reservaHref} className={action + " w-full"}>
                       {f.quote}
                       <span className="sr-only">{fill(f.quoteSr, { title })}</span>
                     </a>
+                    <FlashQuoteChannels item={item} locale={locale} email={email} />
                   </div>
                 </div>
               </article>
