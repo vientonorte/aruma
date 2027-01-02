@@ -67,8 +67,8 @@ textos desde el navegador.
 ## Seguridad y privacidad
 
 - Sitio 100 % estático: no recopila datos personales ni usa cookies de seguimiento.
-- Las reservas y sus datos se gestionan en Google Calendar; el sitio no
-  procesa formularios propios.
+- Las reservas y sus datos se gestionan en Google Calendar. El formulario de
+  cotización del catálogo flash solo prepara un mensaje en el navegador: el sitio no lo envía ni lo guarda.
 - Páginas legales dedicadas: `/privacidad` y `/terminos`.
 
 ## Build
