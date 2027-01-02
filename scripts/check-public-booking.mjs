@@ -90,7 +90,7 @@ for (const file of [...files].sort()) {
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<\/?(?:span|strong|em|b|i|a|small|mark)\b[^>]*>/gi, "")
     .replace(/<[^>]+>/g, " ");
-  const pattern = /google\s+calendar|calendar|agenda|reserva\s+online/gi;
+  const pattern = /google\s+calendar|calendar|(?<![\p{L}\p{M}\p{N}\p{Pc}])agenda(?![\p{L}\p{M}\p{N}\p{Pc}])|reserva\s+online/giu;
   const raw = [...html.matchAll(pattern)];
   const text = [...visible.matchAll(pattern)];
   const content = raw.length >= text.length ? html : visible;

@@ -233,7 +233,7 @@ const es: Dictionary = {
       'shibari',
       'fotografía',
       'sesiones dom',
-      'reserva online',
+      'reserva por Instagram',
       'Instagram',
       'Santiago Chile',
       'ĀRŪḾA',
@@ -274,7 +274,7 @@ const es: Dictionary = {
     overline: 'El estudio',
     heading: 'Cuatro artes',
     intro:
-      'Tatuaje, shibari, fotografía y sesiones dom. Cada práctica tiene su cuidado; la reserva sigue la agenda del sitio.',
+      'Tatuaje, shibari, fotografía y sesiones dom. Cada práctica tiene su cuidado; la reserva se coordina por correo o Instagram.',
     figureAlt:
       'Ilustración del estudio: un autómata con plantas sostiene musgo junto a un zorro, una cámara, un rollo de cuerda y una máquina de tatuar.',
     moduleSr: 'Módulo ',
@@ -321,7 +321,7 @@ const es: Dictionary = {
     overline: 'Flash reservable',
     heading: 'Flash Ghibli-tech',
     intro:
-      'Diseños de práctica listos para agendar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {amount}. La reserva sigue la agenda del sitio.',
+      'Diseños de práctica listos para tatuar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {amount}. La reserva se coordina por correo o Instagram.',
     amount: '$15.000',
     price: 'Flash $15.000',
     priceSr: 'Precio: ',
@@ -627,7 +627,7 @@ const pt: Dictionary = {
       'shibari',
       'fotografia',
       'sessões dom',
-      'reserva online',
+      'reserva por Instagram',
       'Instagram',
       'Santiago Chile',
       'ĀRŪḾA',
@@ -668,7 +668,7 @@ const pt: Dictionary = {
     overline: 'O estúdio',
     heading: 'Quatro artes',
     intro:
-      'Tatuagem, shibari, fotografia e sessões dom. Cada prática tem seus cuidados; a reserva segue a agenda do site.',
+      'Tatuagem, shibari, fotografia e sessões dom. Cada prática tem seus cuidados; a reserva é combinada por e-mail ou Instagram.',
     figureAlt:
       'Ilustração do estúdio: um autômato com plantas segura musgo ao lado de uma raposa, uma câmera, um rolo de corda e uma máquina de tatuagem.',
     moduleSr: 'Módulo ',
@@ -715,7 +715,7 @@ const pt: Dictionary = {
     overline: 'Flash disponível',
     heading: 'Flash Ghibli-tech',
     intro:
-      'Desenhos de prática prontos para agendar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {amount}. A reserva segue a agenda do site.',
+      'Desenhos de prática prontos para tatuar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {amount}. A reserva é combinada por e-mail ou Instagram.',
     amount: '$15.000 CLP',
     price: 'Flash $15.000 CLP',
     priceSr: 'Preço: ',
