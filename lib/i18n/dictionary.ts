@@ -227,14 +227,14 @@ const es: Dictionary = {
   meta: {
     title: 'ĀRŪḾA | Tatuaje, shibari, fotografía y sesiones dom',
     description:
-      'Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva online con Google Calendar, con acuerdos claros y protección de tus datos.',
+      'Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Solicita tu reserva por correo o Instagram (@arumachile), con acuerdos claros y protección de tus datos.',
     keywords: [
       'tatuaje',
       'shibari',
       'fotografía',
       'sesiones dom',
-      'reserva online',
-      'Google Calendar',
+      'reserva por Instagram',
+      'Instagram',
       'Santiago Chile',
       'ĀRŪḾA',
       'ARUMA',
@@ -274,7 +274,7 @@ const es: Dictionary = {
     overline: 'El estudio',
     heading: 'Cuatro artes',
     intro:
-      'Tatuaje, shibari, fotografía y sesiones dom. Cada práctica tiene su cuidado; la reserva sigue la agenda del sitio.',
+      'Tatuaje, shibari, fotografía y sesiones dom. Cada práctica tiene su cuidado; la reserva se coordina por correo o Instagram.',
     figureAlt:
       'Ilustración del estudio: un autómata con plantas sostiene musgo junto a un zorro, una cámara, un rollo de cuerda y una máquina de tatuar.',
     moduleSr: 'Módulo ',
@@ -321,7 +321,7 @@ const es: Dictionary = {
     overline: 'Flash reservable',
     heading: 'Flash Ghibli-tech',
     intro:
-      'Diseños de práctica listos para agendar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {amount}. La reserva sigue la agenda del sitio.',
+      'Diseños de práctica listos para tatuar: café, tech, física y ciencias, en grabado a línea. Cada motivo sale {amount}. La reserva se coordina por correo o Instagram.',
     amount: '$15.000',
     price: 'Flash $15.000',
     priceSr: 'Precio: ',
@@ -462,7 +462,7 @@ const es: Dictionary = {
       {
         step: '01',
         title: 'Elige tu práctica',
-        description: 'Tatuaje, shibari, fotografía o sesión dom. Abre la agenda y reserva el cupo.',
+        description: 'Tatuaje, shibari, fotografía o sesión dom. Solicita tu reserva por correo o Instagram.',
       },
       {
         step: '02',
@@ -480,21 +480,21 @@ const es: Dictionary = {
   reserva: {
     overline: 'Da el primer paso',
     heading: 'Reserva tu sesión',
-    text: 'Proceso seguro y confidencial. Con agenda Google activa eliges fecha en Calendar; si aún se reconfigura, puedes escribir por correo con el detalle de la sesión.',
+    text: 'Proceso seguro y confidencial. Solicita tu reserva por correo o por Instagram (@arumachile). Te respondemos por correo o Instagram para coordinar fecha y detalles.',
   },
   booking: {
     step1: 'Paso 1 · Elige tu sesión',
-    heading: 'Reserva con Google Calendar',
+    heading: 'Solicitar reserva',
     intro:
-      'Selecciona el tipo de sesión. Si la agenda está activa, continúas en Google Calendar (cupos reales + confirmación). Si no, el botón abre un correo de reserva listo.',
+      'Selecciona el tipo de sesión. Solicita tu reserva por correo o por Instagram (@arumachile).',
     fieldsetLabel: 'Tipo de sesión',
     legend: 'Selecciona el tipo de sesión',
     step2: 'Paso 2 ·',
-    step2Ready: 'Abre la agenda de Google y elige fecha y hora para',
-    step2Pending: 'Cuando la agenda esté activa, podrás elegir fecha y hora para',
-    continueCalendar: 'Continuar en Google Calendar',
-    troubleCalendar: '¿Problemas con Calendar? Escribir a {email}',
-    writeToBook: 'Escribir para reservar',
+    step2Ready: 'Solicita por correo o Instagram (@arumachile) tu reserva para',
+    step2Pending: 'Solicita por correo o Instagram (@arumachile) tu reserva para',
+    continueCalendar: 'Solicitar reserva',
+    troubleCalendar: '¿Prefieres escribir por correo? Escribir a {email}',
+    writeToBook: 'Solicitar reserva',
     opensNewTab: 'Se abre en una pestaña nueva · {hours}',
     benefitsLabel: 'Beneficios de la integración con Google',
     benefits: [
@@ -621,14 +621,14 @@ const pt: Dictionary = {
   meta: {
     title: 'ĀRŪḾA | Tatuagem, shibari, fotografia e sessões dom',
     description:
-      'Tatuagem, shibari, fotografia e sessões dom em um espaço cuidado. Reserva online com Google Calendar, acordos claros e proteção dos seus dados.',
+      'Tatuagem, shibari, fotografia e sessões dom em um espaço cuidado. Solicite sua reserva por e-mail ou Instagram (@arumachile), com acordos claros e proteção dos seus dados.',
     keywords: [
       'tatuagem',
       'shibari',
       'fotografia',
       'sessões dom',
-      'reserva online',
-      'Google Calendar',
+      'reserva por Instagram',
+      'Instagram',
       'Santiago Chile',
       'ĀRŪḾA',
       'ARUMA',
@@ -668,7 +668,7 @@ const pt: Dictionary = {
     overline: 'O estúdio',
     heading: 'Quatro artes',
     intro:
-      'Tatuagem, shibari, fotografia e sessões dom. Cada prática tem seus cuidados; a reserva segue a agenda do site.',
+      'Tatuagem, shibari, fotografia e sessões dom. Cada prática tem seus cuidados; a reserva é combinada por e-mail ou Instagram.',
     figureAlt:
       'Ilustração do estúdio: um autômato com plantas segura musgo ao lado de uma raposa, uma câmera, um rolo de corda e uma máquina de tatuagem.',
     moduleSr: 'Módulo ',
@@ -715,7 +715,7 @@ const pt: Dictionary = {
     overline: 'Flash disponível',
     heading: 'Flash Ghibli-tech',
     intro:
-      'Desenhos de prática prontos para agendar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {amount}. A reserva segue a agenda do site.',
+      'Desenhos de prática prontos para tatuar: café, tech, física e ciências, em gravura a traço. Cada motivo custa {amount}. A reserva é combinada por e-mail ou Instagram.',
     amount: '$15.000 CLP',
     price: 'Flash $15.000 CLP',
     priceSr: 'Preço: ',
@@ -857,7 +857,7 @@ const pt: Dictionary = {
         step: '01',
         title: 'Escolha a sua prática',
         description:
-          'Tatuagem, shibari, fotografia ou sessão dom. Abra a agenda e reserve a sua vaga.',
+          'Tatuagem, shibari, fotografia ou sessão dom. Solicite sua reserva por e-mail ou Instagram.',
       },
       {
         step: '02',
@@ -875,21 +875,21 @@ const pt: Dictionary = {
   reserva: {
     overline: 'Dê o primeiro passo',
     heading: 'Reserve a sua sessão',
-    text: 'Processo seguro e confidencial. Com a agenda Google ativa, você escolhe a data no Calendar; se ela ainda estiver sendo reconfigurada, é possível escrever por e-mail com os detalhes da sessão.',
+    text: 'Processo seguro e confidencial. Solicite sua reserva por e-mail ou pelo Instagram (@arumachile). Respondemos por e-mail ou Instagram para combinar data e detalhes.',
   },
   booking: {
     step1: 'Passo 1 · Escolha a sua sessão',
-    heading: 'Reserve com o Google Calendar',
+    heading: 'Solicitar reserva',
     intro:
-      'Selecione o tipo de sessão. Com a agenda ativa, você continua no Google Calendar (vagas reais + confirmação). Caso contrário, o botão abre um e-mail de reserva já pronto.',
+      'Selecione o tipo de sessão. Solicite sua reserva por e-mail ou pelo Instagram (@arumachile).',
     fieldsetLabel: 'Tipo de sessão',
     legend: 'Selecione o tipo de sessão',
     step2: 'Passo 2 ·',
-    step2Ready: 'Abra a agenda do Google e escolha data e horário para',
-    step2Pending: 'Quando a agenda estiver ativa, você poderá escolher data e horário para',
-    continueCalendar: 'Continuar no Google Calendar',
-    troubleCalendar: 'Problemas com o Calendar? Escrever para {email}',
-    writeToBook: 'Escrever para reservar',
+    step2Ready: 'Solicite por e-mail ou Instagram (@arumachile) sua reserva para',
+    step2Pending: 'Solicite por e-mail ou Instagram (@arumachile) sua reserva para',
+    continueCalendar: 'Solicitar reserva',
+    troubleCalendar: 'Prefere escrever por e-mail? Escrever para {email}',
+    writeToBook: 'Solicitar reserva',
     opensNewTab: 'Abre em uma nova aba · {hours}',
     benefitsLabel: 'Benefícios da integração com o Google',
     benefits: [

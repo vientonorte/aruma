@@ -1,4 +1,5 @@
 import { brandConfig } from './brand.config';
+import { CALENDAR_BOOKING_ENABLED } from './calendar-booking';
 import { toOpeningHoursSpecification } from './business-hours';
 import { isValidBookingUrl } from './brand-storage';
 import { INSTAGRAM_URL } from './instagram';
@@ -6,8 +7,8 @@ import { localePath, translateArea, translateSession, type Locale } from './i18n
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vientonorte.io/aruma';
 const SITE_DESCRIPTION: Record<Locale, string> = {
-  es: 'Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva online, con acuerdos claros y protección de tus datos.',
-  pt: 'Tatuagem, shibari, fotografia e sessões dom em um espaço cuidado. Reserva online, com acordos claros e proteção dos seus dados.',
+  es: 'Tatuaje, shibari, fotografía y sesiones dom en un espacio cuidado. Reserva por correo o Instagram, con acuerdos claros y protección de tus datos.',
+  pt: 'Tatuagem, shibari, fotografia e sessões dom em um espaço cuidado. Reserva por e-mail ou Instagram, com acordos claros e proteção dos seus dados.',
 };
 const IN_LANGUAGE: Record<Locale, string> = { es: 'es-CL', pt: 'pt-BR' };
 
@@ -95,7 +96,7 @@ export function buildWebSiteJsonLd(locale: Locale = 'es') {
     description: SITE_DESCRIPTION[locale],
   };
 
-  if (isValidBookingUrl(brandConfig.bookingUrl)) {
+  if (CALENDAR_BOOKING_ENABLED && isValidBookingUrl(brandConfig.bookingUrl)) {
     jsonLd.potentialAction = {
       '@type': 'ReserveAction',
       target: {
