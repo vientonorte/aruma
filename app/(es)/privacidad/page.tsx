@@ -18,8 +18,8 @@ const sections = [
     body: "Este sitio es estático y no usa cookies de seguimiento ni analítica. El catálogo flash incluye un formulario de cotización que solo prepara un mensaje en tu navegador, después de que marcas la casilla de consentimiento: el sitio no envía ni guarda esos datos. Tú decides si copias el mensaje para Instagram. El correo se abre solo si pulsas «Abrir en mi correo». Los datos personales que recibimos son los que tú entregas voluntariamente al agendar una sesión o al enviarnos una cotización (por ejemplo nombre, correo electrónico, teléfono, zona del cuerpo, tamaño y horarios). La página de inicio puede mostrar un mapa incorporado de Google Maps; al cargarlo, Google recibe datos de acceso y los trata según su propia política de privacidad.",
   },
   {
-    title: "Reservas a través de Google Calendar",
-    body: "Las reservas se gestionan mediante la página de citas de Google Calendar. Al agendar, tus datos son tratados por Google según su propia política de privacidad. Nosotros solo accedemos a la información de la cita para confirmar y coordinar tu sesión.",
+    title: "Reservas",
+    body: "Las reservas se solicitan por correo o Instagram y se coordinan directamente con el estudio.",
   },
   {
     title: "Uso de la información",
@@ -31,7 +31,7 @@ const sections = [
   },
   {
     title: "Tus derechos",
-    body: "Puedes solicitar en cualquier momento el acceso, rectificación o eliminación de tus datos escribiéndonos por los canales de contacto del estudio. También puedes cancelar una cita directamente desde la confirmación de Google Calendar.",
+    body: "Puedes solicitar en cualquier momento el acceso, rectificación o eliminación de tus datos escribiéndonos por los canales de contacto del estudio. También puedes cancelar una sesión poniéndote en contacto directamente con el estudio.",
   },
 ];
 
