@@ -30,5 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: canonicalUrl("/pt/flash/"), alternates: { languages: flash } },
     { url: canonicalUrl("/privacidad/") },
     { url: canonicalUrl("/terminos/") },
+    { url: canonicalUrl("/pt/privacidad/") },
+    { url: canonicalUrl("/pt/termos/") },
   ];
 }
