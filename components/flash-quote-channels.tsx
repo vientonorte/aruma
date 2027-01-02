@@ -204,7 +204,7 @@ export function FlashQuoteChannels({ item, locale, email }: { item: FlashItem; l
               <input type="checkbox" name="consent" required className={"mt-0.5 h-4 w-4 shrink-0 " + focus} />
               <span>{l.consent}</span>
             </label>
-            <a href={withBasePath("/privacidad/")} hrefLang="es" className={link}>{l.privacy}</a>
+            <a href={withBasePath(locale === "pt" ? "/pt/privacidad/" : "/privacidad/")} hrefLang={locale === "pt" ? "pt-BR" : "es"} className={link}>{l.privacy}</a>
             <button type="submit" className={button}>{l.prepare}</button>
             {prepared && (
               <>
