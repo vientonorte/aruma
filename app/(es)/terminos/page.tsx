@@ -19,7 +19,7 @@ const sections = [
   },
   {
     title: "Cancelaciones y reagendamiento",
-    body: "Puedes cancelar o reagendar tu sesión desde el enlace incluido en la confirmación de tu cita. Te pedimos avisar con al menos 24 horas de anticipación para liberar el cupo a otras personas.",
+    body: "Puedes cancelar o reagendar tu sesión escribiendo directamente al estudio por correo o Instagram. Te pedimos avisar con al menos 24 horas de anticipación para liberar el cupo a otras personas.",
   },
   {
     title: "Espacio seguro",
@@ -32,6 +32,10 @@ const sections = [
   {
     title: "Uso del sitio",
     body: "El contenido de este sitio (textos, marca e identidad visual) pertenece a ĀRŪḾA y no puede reproducirse sin autorización. El sitio se ofrece tal cual, sin garantías sobre disponibilidad ininterrumpida.",
+  },
+  {
+    title: "Pagos",
+    body: "Actualmente el sitio no procesa pagos en línea. Las condiciones de pago se confirman directamente con el estudio por correo o mensaje en Instagram.",
   },
 ];
 
